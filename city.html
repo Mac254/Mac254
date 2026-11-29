@@ -98,34 +98,11 @@
 <div class="help">drag to orbit · scroll or pinch to zoom · right-drag to pan · click a building to see that day · <a href="https://github.com/Mac254">back to profile</a></div>
 
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { gsap } from 'gsap';
-
-const USER = 'Mac254';
-const API = `https://github-contributions-api.jogruber.de/v4/${USER}`;
-const GAP = 1.25;
-const MAX_H = 14;
-const ORANGE = '#F45828';
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (reduceMotion) gsap.globalTimeline.timeScale(50);
-const palette = ['#2a2a2e', '#5a2a1a', '#9a3c1c', '#d24a20', ORANGE].map(c => new THREE.Color(c));
-const highlight = new THREE.Color('#FDE7DF');
-const C = c => new THREE.Color(c);
-const SKY = {
-  day:   { bg: C('#F7F5F2'), ground: C('#E9E6E2'), plate: C('#D6D1CB'), road: C('#3F3F46'), hemi: 2.1, sun: 3.2, sunColor: C('#FFF4EC'), rim: 0.25, bloom: 0.12, exposure: 1.15, label: C('#3F3F46'), car: C('#3F3F46'), orb: new THREE.Vector3(-20, 62, -80) },
-  night: { bg: C('#0A0A0A'), ground: C('#0E0E0F'), plate: C('#161617'), road: C('#111112'), hemi: 0.35, sun: 0.45, sunColor: C('#FFD2C0'), rim: 0.9, bloom: 0.6, exposure: 1.05, label: C('#A1A1AA'), car: C('#FFFFFF'), orb: new THREE.Vector3(34, 16, -70) },
-};
+import { createCity, webglAvailable, USER } from './city-scene.js';
 
 const status = document.getElementById('status');
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ antialias: true });
-} catch {
+if (!webglAvailable()) {
   status.innerHTML = '';
   status.style.pointerEvents = 'auto';
   status.append('This city needs WebGL, which your browser has turned off. ');
@@ -134,454 +111,47 @@ try {
   status.append(a);
   throw new Error('webgl unavailable');
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-document.body.prepend(renderer.domElement);
 
-const scene = new THREE.Scene();
-scene.background = SKY.night.bg.clone();
-scene.fog = new THREE.Fog(SKY.night.bg.clone(), 110, 230);
-
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 600);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduceMotion) gsap.globalTimeline.timeScale(50);
 const HOME = { pos: { x: -36, y: 34, z: 50 }, target: { x: 0, y: 2, z: 0 } };
-camera.position.set(0, 150, 0.01);
-
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI * 0.48;
-controls.minDistance = 8;
-controls.maxDistance = 170;
-controls.autoRotateSpeed = 0.5;
-controls.target.set(0, 0, 0);
-
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.6, 0.5, 0.8);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
-
-const hemi = new THREE.HemisphereLight('#ffffff', '#0A0A0A', 0.35);
-scene.add(hemi);
-const sun = new THREE.DirectionalLight('#ffffff', 0.45);
-sun.position.set(-30, 60, 25);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 26, bottom: -26, near: 1, far: 160 });
-scene.add(sun);
-const rim = new THREE.DirectionalLight(ORANGE, 0.9);
-rim.position.set(40, 20, -30);
-scene.add(rim);
-
-const world = new THREE.Mesh(new THREE.CircleGeometry(260, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: SKY.night.ground, roughness: 1 }));
-world.position.y = -0.62;
-world.receiveShadow = true;
-scene.add(world);
-
-const plate = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: SKY.night.plate, roughness: 0.85 }));
-plate.receiveShadow = true;
-scene.add(plate);
-
-const orb = new THREE.Mesh(new THREE.SphereGeometry(7, 48, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(ORANGE).multiplyScalar(1.6), fog: false }));
-orb.position.copy(SKY.night.orb);
-scene.add(orb);
-const glowMap = glowTexture();
-const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap, color: ORANGE, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-halo.scale.setScalar(46);
-orb.add(halo);
-
-const stars = (() => {
-  const n = 1400, pos = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    const t = Math.random() * Math.PI * 2, p = Math.acos(Math.random() * 0.92), r = 240;
-    pos.set([r * Math.sin(p) * Math.cos(t), r * Math.cos(p) + 10, r * Math.sin(p) * Math.sin(t)], i * 3);
-  }
-  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  return new THREE.Points(g, new THREE.PointsMaterial({ color: '#FDE7DF', size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
-})();
-scene.add(stars);
-
-const clouds = new THREE.Group();
-const cloudMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, flatShading: true, transparent: true, opacity: 0.9 });
-const puff = new THREE.IcosahedronGeometry(1, 1);
-for (let c = 0; c < 7; c++) {
-  const cloud = new THREE.Group();
-  const n = 4 + Math.floor(Math.random() * 3);
-  for (let i = 0; i < n; i++) {
-    const m = new THREE.Mesh(puff, cloudMat);
-    const r = 1.6 + Math.random() * 1.6;
-    m.scale.set(r * 1.3, r * 0.8, r);
-    m.position.set(i * 2.2 - n, Math.random() * 1.2, Math.random() * 2 - 1);
-    cloud.add(m);
-  }
-  cloud.position.set(-110 + Math.random() * 220, 30 + Math.random() * 12, -95 + Math.random() * 55);
-  clouds.add(cloud);
-  gsap.to(cloud.position, { x: '+=220', duration: 120 + Math.random() * 80, ease: 'none', repeat: -1, modifiers: { x: gsap.utils.unitize(x => gsap.utils.wrap(-120, 120, parseFloat(x))) } });
-  gsap.to(cloud.position, { y: '+=1.5', duration: 4 + Math.random() * 3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-}
-scene.add(clouds);
-
-const uniforms = { uTime: { value: 0 }, uNight: { value: 1 } };
-const geometry = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-const material = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.15 });
-material.onBeforeCompile = shader => {
-  Object.assign(shader.uniforms, uniforms);
-  shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vObjN;')
-    .replace('#include <project_vertex>', `#include <project_vertex>
-      vec4 cityPos = vec4(transformed, 1.0);
-      #ifdef USE_INSTANCING
-        cityPos = instanceMatrix * cityPos;
-      #endif
-      vWPos = (modelMatrix * cityPos).xyz;
-      vObjN = normal;`);
-  shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vObjN;\nuniform float uTime;\nuniform float uNight;\nfloat cityHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
-    .replace('#include <color_fragment>', `#include <color_fragment>
-      float side = 1.0 - step(0.5, abs(vObjN.y));
-      float roof = step(0.5, vObjN.y);
-      diffuseColor.rgb *= mix(1.0, 0.62, side);`)
-    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      vec3 tint = vec3(1.0);
-      #ifdef USE_COLOR
-        tint = vColor.rgb;
-      #endif
-      float across = abs(vObjN.x) > 0.5 ? vWPos.z : vWPos.x;
-      vec2 cell = vec2(across * 3.4, vWPos.y * 2.6);
-      vec2 f = fract(cell);
-      float pane = step(0.22, f.x) * step(f.x, 0.78) * step(0.28, f.y) * step(f.y, 0.78);
-      vec2 id = floor(cell) + floor(vWPos.xz / 1.25) * 17.0;
-      float lum = dot(tint, vec3(0.3, 0.59, 0.11));
-      float on = step(cityHash(id + floor(uTime * 0.08 + cityHash(id) * 9.0)), 0.18 + lum * 1.3);
-      vec3 glow = mix(vec3(1.0, 0.52, 0.25), vec3(1.0, 0.88, 0.78), cityHash(id * 1.7));
-      totalEmissiveRadiance += side * pane * on * glow * 1.05 * uNight * step(0.3, vWPos.y);
-      totalEmissiveRadiance += roof * tint * 0.35 * uNight;`);
-};
-
-const dynamic = new THREE.Group();
-scene.add(dynamic);
-let city = null, days = [], targets = [], anim = [], hovered = -1, bestIndex = -1, beacon = null, cars = null, ring = null, sparks = null;
-let tourTl = null, fireworkCall = null, risen = false;
-const dummy = new THREE.Object3D();
 const tip = document.getElementById('tip');
 const fmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const monthFmt = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
-const labelMats = [];
-const sky = { k: 1 };
-
-function glowTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, 'rgba(255,255,255,1)');
-  r.addColorStop(0.25, 'rgba(255,255,255,0.35)');
-  r.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = r;
-  g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
-}
-
-function textPlane(text, size, letter = 6) {
-  const c = document.createElement('canvas');
-  const g = c.getContext('2d');
-  const font = `${size}px Anton, Impact, sans-serif`;
-  g.font = font;
-  c.width = Math.ceil(g.measureText(text).width + text.length * letter + 16);
-  c.height = Math.ceil(size * 1.35);
-  g.font = font;
-  g.letterSpacing = `${letter}px`;
-  g.fillStyle = '#ffffff';
-  g.textBaseline = 'middle';
-  g.fillText(text, 8, c.height / 2);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return { tex, aspect: c.width / c.height };
-}
+const dateOf = d => fmt.format(new Date(d.date + 'T00:00:00Z'));
 
 function countUp(id, value, suffix = '') {
   const el = document.getElementById(id), o = { v: 0 };
   gsap.to(o, { v: value, duration: 1.8, ease: 'power3.out', onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString() + suffix; } });
 }
 
-function stats(list) {
-  let best = { count: 0 }, run = 0, longest = 0, total = 0;
-  for (const d of list) {
-    total += d.count;
-    if (d.count > best.count) best = d;
-    run = d.count > 0 ? run + 1 : 0;
-    longest = Math.max(longest, run);
-  }
-  countUp('sTotal', total);
-  countUp('sBest', best.count);
-  countUp('sStreak', longest, 'd');
-}
+const hour = new Date().getHours();
+let skyTarget = hour >= 6 && hour < 18 ? 0 : 1;
 
-function clearDynamic() {
-  dynamic.traverse(o => { o.geometry?.dispose(); if (o.material) [o.material].flat().forEach(m => { if (m.map && m.map !== glowMap) m.map.dispose(); m.dispose(); }); });
-  dynamic.clear();
-  labelMats.length = 0;
-  sparks = null;
-}
-
-function build(list) {
-  if (city) { scene.remove(city); city.dispose(); }
-  clearDynamic();
-  const first = new Date(list[0].date + 'T00:00:00Z').getUTCDay();
-  days = list.map((d, i) => ({ ...d, week: Math.floor((i + first) / 7), day: (i + first) % 7 }));
-  const weeks = days[days.length - 1].week + 1;
-  const max = Math.max(1, ...days.map(d => d.count));
-  const ox = (weeks - 1) * GAP / 2, oz = 6 * GAP / 2;
-  const W = weeks * GAP + 3, D = 7 * GAP + 3;
-
-  city = new THREE.InstancedMesh(geometry, material, days.length);
-  city.castShadow = city.receiveShadow = true;
-  bestIndex = 0;
-  targets = days.map((d, i) => {
-    if (d.count > days[bestIndex].count) bestIndex = i;
-    const h = d.count ? 0.6 + MAX_H * Math.sqrt(d.count / max) : 0.18;
-    city.setColorAt(i, palette[d.level]);
-    return { x: d.week * GAP - ox, z: d.day * GAP - oz, h };
-  });
-  anim = targets.map(() => ({ p: 0, bump: 1 }));
-  scene.add(city);
-  plate.scale.set(W, 0.6, D);
-  plate.position.y = -0.3;
-
-  buildRoads(W, D);
-  buildMonths(ox, oz, D);
-  buildBeacon();
-  buildSparks();
-  hovered = -1;
-  risen = false;
-  applySky(sky.k);
-  stats(days);
-  rise();
-}
-
-function rise() {
-  const b = targets[bestIndex];
-  gsap.to(anim, {
-    p: 1,
-    duration: 1.2,
-    ease: 'back.out(1.7)',
-    stagger: i => Math.hypot(targets[i].x - b.x, (targets[i].z - b.z) * 1.6) * 0.03,
-    onComplete: () => {
-      risen = true;
-      beacon.visible = true;
-      gsap.fromTo(beacon.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: 1, y: 1, z: 1, duration: 0.9, ease: 'elastic.out(1, 0.45)' });
-      fireworks();
-    },
-  });
-}
-
-function sink() {
-  return new Promise(resolve => {
-    if (!anim.length) return resolve();
-    gsap.killTweensOf(anim);
-    if (beacon) beacon.visible = false;
-    gsap.to(anim, { p: 0, duration: 0.45, ease: 'power2.in', stagger: { amount: 0.35, from: 'random' }, onComplete: resolve });
-  });
-}
-
-function buildRoads(W, D) {
-  const pad = 2.6;
-  const rw = W + pad * 2, rd = D + pad * 2;
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(rw + 2.4, rd + 2.4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: SKY.night.road, roughness: 0.95 }));
-  road.userData.road = true;
-  road.position.y = -0.6;
-  road.receiveShadow = true;
-  dynamic.add(road);
-  const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.9, 0.08).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(ORANGE).multiplyScalar(1.4) }), 400);
-  let n = 0;
-  const addDash = (x, z, rot) => { dummy.position.set(x, -0.58, z); dummy.rotation.set(0, rot, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); dash.setMatrixAt(n++, dummy.matrix); };
-  for (let x = -rw / 2; x <= rw / 2 && n < 396; x += 2) { addDash(x, -rd / 2, 0); addDash(x, rd / 2, 0); }
-  for (let z = -rd / 2 + 2; z < rd / 2 && n < 398; z += 2) { addDash(-rw / 2, z, Math.PI / 2); addDash(rw / 2, z, Math.PI / 2); }
-  dash.count = n;
-  dynamic.add(dash);
-  ring = { w: rw, d: rd };
-
-  const count = 46;
-  cars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.16, 0.22), new THREE.MeshBasicMaterial({ color: '#ffffff' }), count);
-  cars.userData.lanes = Array.from({ length: count }, (_, i) => ({ t: Math.random(), speed: (0.012 + Math.random() * 0.01) * (i % 2 ? 1 : -1), lane: i % 2 ? 0.45 : -0.45 }));
-  cars.userData.colors = cars.userData.lanes.map(l => new THREE.Color(l.speed > 0 ? '#FFF4EC' : ORANGE).multiplyScalar(l.speed > 0 ? 1.15 : 1.3));
-  cars.userData.colors.forEach((c, i) => cars.setColorAt(i, c));
-  dynamic.add(cars);
-}
-
-function ringPoint(t, lane) {
-  const { w, d } = ring, L = 2 * (w + d);
-  let s = ((t % 1) + 1) % 1 * L;
-  if (s < w) return [-w / 2 + s, -d / 2 - lane, 0];
-  s -= w; if (s < d) return [w / 2 + lane, -d / 2 + s, Math.PI / 2];
-  s -= d; if (s < w) return [w / 2 - s, d / 2 + lane, 0];
-  s -= w; return [-w / 2 - lane, d / 2 - s, Math.PI / 2];
-}
-
-function moveCars(dt) {
-  if (!cars) return;
-  cars.userData.lanes.forEach((l, i) => {
-    if (!reduceMotion) l.t += l.speed * dt * 1.6;
-    const [x, z, r] = ringPoint(l.t, l.lane);
-    dummy.position.set(x, -0.47, z);
-    dummy.rotation.set(0, r, 0);
-    dummy.scale.set(1, 1, 1);
-    dummy.updateMatrix();
-    cars.setMatrixAt(i, dummy.matrix);
-  });
-  cars.instanceMatrix.needsUpdate = true;
-}
-
-function buildMonths(ox, oz, D) {
-  let last = -1;
-  days.forEach(d => {
-    const m = new Date(d.date + 'T00:00:00Z').getUTCMonth();
-    if (m === last) return;
-    last = m;
-    if (d.week > days[days.length - 1].week - 1) return;
-    const { tex, aspect } = textPlane(monthFmt.format(new Date(d.date + 'T00:00:00Z')).toUpperCase(), 64);
-    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: SKY.night.label, depthWrite: false, opacity: 0 });
-    labelMats.push(mat);
-    const h = 1.1;
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h).rotateX(-Math.PI / 2), mat);
-    mesh.position.set(d.week * GAP - ox + h * aspect / 2 - 0.5, -0.29, D / 2 - 0.9);
-    dynamic.add(mesh);
-  });
-  gsap.to(labelMats, { opacity: 1, duration: 0.6, stagger: 0.08, delay: 0.6 });
-}
-
-function buildBeacon() {
-  const t = targets[bestIndex];
-  beacon = new THREE.Group();
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.35, 40, 16, 1, true).translate(0, 20, 0), new THREE.MeshBasicMaterial({ color: ORANGE, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(ORANGE).multiplyScalar(3) }));
-  const light = new THREE.PointLight(ORANGE, 30, 18, 1.6);
-  const { tex, aspect } = textPlane(`BEST DAY · ${days[bestIndex].count.toLocaleString()}`, 64, 4);
-  const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: '#ffffff', transparent: true, depthWrite: false }));
-  tag.scale.set(1.3 * aspect, 1.3, 1);
-  tag.position.y = 2.2;
-  beacon.add(beam, lamp, light, tag);
-  beacon.userData = { beam, lamp, light, tag };
-  beacon.position.set(t.x, t.h + 0.35, t.z);
-  beacon.visible = false;
-  dynamic.add(beacon);
-  if (!reduceMotion) {
-    gsap.to(light, { intensity: 42, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-    gsap.to(lamp.scale, { x: 1.25, y: 1.25, z: 1.25, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-    gsap.to(tag.position, { y: 2.6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  }
-}
-
-function buildSparks() {
-  const pool = days.flatMap((d, i) => Array(d.level).fill(i));
-  if (!pool.length) return;
-  const n = 260, pos = new Float32Array(n * 3);
-  const items = Array.from({ length: n }, () => ({ i: pool[Math.floor(Math.random() * pool.length)], y: Math.random() * 5, speed: 0.8 + Math.random() * 1.6, dx: (Math.random() - 0.5) * 0.7, dz: (Math.random() - 0.5) * 0.7 }));
-  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  sparks = new THREE.Points(g, new THREE.PointsMaterial({ map: glowMap, color: '#FF9A6A', size: 0.35, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-  sparks.userData = { items, pool };
-  dynamic.add(sparks);
-}
-
-function moveSparks(dt) {
-  if (!sparks || !risen || reduceMotion) return;
-  const { items, pool } = sparks.userData, a = sparks.geometry.attributes.position;
-  items.forEach((s, k) => {
-    s.y += s.speed * dt;
-    if (s.y > 5) { s.y = 0; s.i = pool[Math.floor(Math.random() * pool.length)]; }
-    const t = targets[s.i];
-    a.setXYZ(k, t.x + s.dx, t.h * anim[s.i].p + 0.2 + s.y, t.z + s.dz);
-  });
-  a.needsUpdate = true;
-}
-
-const fwCount = 240;
-const fireworkPoints = (() => {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(fwCount * 3), 3));
-  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(fwCount * 3), 3));
-  const p = new THREE.Points(g, new THREE.PointsMaterial({ map: glowMap, size: 0.7, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-  p.visible = false;
-  p.userData.vel = Array.from({ length: fwCount }, () => new THREE.Vector3());
-  scene.add(p);
-  return p;
-})();
-
-function burst() {
-  if (bestIndex < 0 || !beacon) return;
-  const t = targets[bestIndex];
-  const origin = new THREE.Vector3(t.x + (Math.random() - 0.5) * 8, t.h + 9 + Math.random() * 5, t.z + (Math.random() - 0.5) * 4);
-  const { vel } = fireworkPoints.userData, pos = fireworkPoints.geometry.attributes.position, col = fireworkPoints.geometry.attributes.color;
-  const tints = [C(ORANGE), C('#FDE7DF'), C('#FFB38F')];
-  vel.forEach((v, k) => {
-    v.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(4 + Math.random() * 3);
-    const c = tints[k % 3].clone().multiplyScalar(2.2);
-    col.setXYZ(k, c.r, c.g, c.b);
-  });
-  col.needsUpdate = true;
-  fireworkPoints.visible = true;
-  const s = { t: 0 };
-  gsap.to(s, {
-    t: 1,
-    duration: 2.4,
-    ease: 'none',
-    onUpdate: () => {
-      const e = 1 - Math.pow(1 - s.t, 3);
-      vel.forEach((v, k) => pos.setXYZ(k, origin.x + v.x * e, origin.y + v.y * e - 3 * s.t * s.t, origin.z + v.z * e));
-      pos.needsUpdate = true;
-      fireworkPoints.material.opacity = 1 - s.t * s.t;
-    },
-    onComplete: () => { fireworkPoints.visible = false; },
-  });
-}
-
-function fireworks() {
-  if (reduceMotion) return;
-  fireworkCall?.kill();
-  burst();
-  gsap.delayedCall(0.45, burst);
-  fireworkCall = gsap.delayedCall(7 + Math.random() * 4, fireworks);
-}
-
-function place() {
-  if (!city) return;
-  targets.forEach((t, i) => {
-    dummy.position.set(t.x, 0, t.z);
-    dummy.rotation.set(0, 0, 0);
-    dummy.scale.set(0.92, Math.max(0.001, t.h * anim[i].p * anim[i].bump), 0.92);
-    dummy.updateMatrix();
-    city.setMatrixAt(i, dummy.matrix);
-  });
-  city.instanceMatrix.needsUpdate = true;
-  city.computeBoundingSphere();
-  if (beacon) {
-    const t = targets[bestIndex], a = anim[bestIndex];
-    beacon.position.y = t.h * a.p * a.bump + 0.35;
-  }
-}
-
-function paint(i, color) {
-  city.setColorAt(i, color);
-  city.instanceColor.needsUpdate = true;
-}
+const city = createCity({
+  sky: skyTarget,
+  onStats: s => { countUp('sTotal', s.total); countUp('sBest', s.best); countUp('sStreak', s.streak, 'd'); },
+  onPick: d => window.open(`https://github.com/${USER}?tab=overview&from=${d.date}&to=${d.date}`, '_blank', 'noopener'),
+  onHover: (d, pos, fresh) => {
+    if (!d) { gsap.to(tip, { opacity: 0, duration: 0.12 }); return; }
+    Object.assign(tip.style, { left: pos.x + 'px', top: pos.y + 'px' });
+    if (!fresh) return;
+    tip.innerHTML = '';
+    const b = document.createElement('b');
+    b.textContent = d.count.toLocaleString();
+    const small = document.createElement('small');
+    small.textContent = dateOf(d);
+    tip.append(b, ` ${d.count === 1 ? 'contribution' : 'contributions'}`, small);
+    gsap.fromTo(tip, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power2.out', overwrite: true });
+  },
+});
 
 async function load(year) {
-  stopTour();
-  fireworkCall?.kill();
   status.textContent = 'Building the city…';
   gsap.to(status, { autoAlpha: 1, duration: 0.2 });
   try {
-    const [res] = await Promise.all([fetch(`${API}?y=${year}`), document.fonts.load('64px Anton').catch(() => {}), sink()]);
-    if (!res.ok) throw new Error(res.status);
-    const json = await res.json();
-    const today = new Date().toISOString().slice(0, 10);
-    const list = json.contributions.filter(d => d.date <= today);
-    if (!list.length) throw new Error('empty');
-    build(list);
+    await city.load(year);
     gsap.to(status, { autoAlpha: 0, duration: 0.3 });
+    city.rise();
   } catch {
     status.textContent = 'Could not reach the contribution data. Try again in a moment.';
   }
@@ -601,67 +171,28 @@ const now = new Date().getFullYear();
   yearsEl.append(b);
 });
 
-function fly(pos, target, duration = 1.8, ease = 'power3.inOut') {
-  controls.autoRotate = false;
-  gsap.to(camera.position, { ...pos, duration, ease, overwrite: true });
-  return gsap.to(controls.target, { ...target, duration, ease, overwrite: true });
-}
-
-function bounce(i, amount = 1.2) {
-  gsap.fromTo(anim[i], { bump: amount }, { bump: 1, duration: 1, ease: 'elastic.out(1, 0.3)', overwrite: 'auto' });
-}
-
 const caption = document.getElementById('caption');
 function showCaption(i, rank) {
-  const d = days[i];
+  if (i === null) { gsap.to(caption, { autoAlpha: 0, duration: 0.3 }); return; }
+  const d = city.state.days[i];
   document.getElementById('capRank').textContent = `No. ${rank} day`;
   document.getElementById('capCount').textContent = `${d.count.toLocaleString()} contributions`;
-  document.getElementById('capDate').textContent = fmt.format(new Date(d.date + 'T00:00:00Z'));
+  document.getElementById('capDate').textContent = dateOf(d);
   gsap.fromTo(caption, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' });
   gsap.fromTo('#caption > *', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, stagger: 0.08, ease: 'power3.out' });
 }
 
-function stopTour() {
-  if (!tourTl) return;
-  tourTl.kill();
-  tourTl = null;
-  gsap.to(caption, { autoAlpha: 0, duration: 0.3 });
-}
-
-function tour() {
-  if (!risen) return;
-  stopTour();
-  controls.autoRotate = false;
-  const top = days.map((_, i) => i).sort((a, b) => days[b].count - days[a].count).slice(0, 3);
-  tourTl = gsap.timeline({ onComplete: () => { stopTour(); fly(HOME.pos, HOME.target, 2.2); } });
-  top.forEach((i, n) => {
-    const t = targets[i], a = -0.9 + n * 1.15, r = 17;
-    const at = n ? '+=2' : 0;
-    tourTl.to(camera.position, { x: t.x + Math.sin(a) * r, y: t.h + 7, z: t.z + Math.cos(a) * r, duration: 2.2, ease: 'power2.inOut' }, at)
-      .to(controls.target, { x: t.x, y: t.h * 0.7, z: t.z, duration: 2.2, ease: 'power2.inOut' }, '<')
-      .call(() => { showCaption(i, n + 1); bounce(i, 1.3); if (i === bestIndex) burst(); });
-  });
-  tourTl.to({}, { duration: 2.2 });
-}
-
-document.getElementById('tour').onclick = tour;
+document.getElementById('tour').onclick = () => city.tour(showCaption, HOME);
 document.getElementById('best').onclick = () => {
-  if (bestIndex < 0) return;
-  stopTour();
-  const t = targets[bestIndex];
-  fly({ x: t.x - 15, y: t.h + 9, z: t.z + 21 }, { x: t.x, y: t.h * 0.8, z: t.z }).then(() => { bounce(bestIndex, 1.25); burst(); });
+  const i = city.state.bestIndex;
+  if (i < 0) return;
+  city.stopTour();
+  const t = city.state.targets[i];
+  city.fly({ x: t.x - 15, y: t.h + 9, z: t.z + 21 }, { x: t.x, y: t.h * 0.8, z: t.z }).then(() => { city.bounce(i, 1.25); city.burst(); });
 };
-document.getElementById('reset').onclick = () => { stopTour(); fly(HOME.pos, HOME.target); };
-addEventListener('keydown', e => { if (e.key === 'Escape') stopTour(); });
-controls.addEventListener('start', () => {
-  controls.autoRotate = false;
-  stopTour();
-  gsap.killTweensOf([camera.position, controls.target]);
-});
+document.getElementById('reset').onclick = () => { city.stopTour(); city.fly(HOME.pos, HOME.target); };
+addEventListener('keydown', e => { if (e.key === 'Escape') city.stopTour(); });
 
-const hour = new Date().getHours();
-let skyTarget = hour >= 6 && hour < 18 ? 0 : 1;
-sky.k = skyTarget;
 const skyBtn = document.getElementById('sky');
 const skyLabel = document.getElementById('skyLabel');
 function syncSkyUi() {
@@ -672,141 +203,25 @@ function syncSkyUi() {
 skyBtn.onclick = () => {
   skyTarget = 1 - skyTarget;
   syncSkyUi();
-  gsap.to(sky, { k: skyTarget, duration: 2, ease: 'power2.inOut', overwrite: true, onUpdate: () => applySky(sky.k) });
+  city.setSky(skyTarget);
   gsap.fromTo(skyBtn.querySelector('.dot'), { scale: 0.4 }, { scale: 1, duration: 0.8, ease: 'elastic.out(1, 0.4)' });
 };
 syncSkyUi();
-
-const tmp = new THREE.Color();
-const arc = new THREE.Vector3();
-function applySky(k) {
-  const d = SKY.day, n = SKY.night, lerp = (a, b) => a + (b - a) * k;
-  scene.background.copy(d.bg).lerp(n.bg, k);
-  scene.fog.color.copy(scene.background);
-  world.material.color.copy(d.ground).lerp(n.ground, k);
-  plate.material.color.copy(d.plate).lerp(n.plate, k);
-  hemi.intensity = lerp(d.hemi, n.hemi);
-  sun.intensity = lerp(d.sun, n.sun);
-  sun.color.copy(d.sunColor).lerp(n.sunColor, k);
-  rim.intensity = lerp(d.rim, n.rim);
-  bloom.strength = lerp(d.bloom, n.bloom);
-  renderer.toneMappingExposure = lerp(d.exposure, n.exposure);
-  stars.material.opacity = k;
-  stars.visible = k > 0.01;
-  cloudMat.opacity = (1 - k) * 0.9;
-  clouds.visible = k < 0.99;
-  uniforms.uNight.value = k;
-  arc.copy(d.orb).lerp(n.orb, k);
-  arc.y += Math.sin(Math.PI * k) * 18;
-  orb.position.copy(arc);
-  orb.material.color.set(ORANGE).multiplyScalar(lerp(1.0, 1.6));
-  halo.material.opacity = lerp(0.3, 0.55);
-  dynamic.children.forEach(o => { if (o.userData.road) o.material.color.copy(d.road).lerp(n.road, k); });
-  labelMats.forEach(m => m.color.copy(d.label).lerp(n.label, k));
-  if (cars) {
-    cars.userData.colors.forEach((c, i) => cars.setColorAt(i, tmp.copy(d.car).lerp(c, k)));
-    cars.instanceColor.needsUpdate = true;
-  }
-  if (sparks) sparks.material.opacity = 0.2 + 0.6 * k;
-  if (beacon) {
-    beacon.userData.beam.material.opacity = lerp(0.12, 0.35);
-    beacon.userData.tag.material.color.copy(d.label).lerp(C('#FFFFFF'), k);
-  }
-}
-
-const ray = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-let pointerPos = null;
-let downAt = null;
-
-renderer.domElement.addEventListener('pointermove', e => {
-  pointerPos = { x: e.clientX, y: e.clientY };
-  pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-});
-renderer.domElement.addEventListener('pointerleave', () => { pointerPos = null; });
-renderer.domElement.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY }; });
-renderer.domElement.addEventListener('pointerup', e => {
-  if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5) return;
-  pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  pointerPos = { x: e.clientX, y: e.clientY };
-  const i = pick();
-  if (i < 0) return;
-  const d = days[i].date;
-  window.open(`https://github.com/${USER}?tab=overview&from=${d}&to=${d}`, '_blank', 'noopener');
-});
-
-function pick() {
-  if (!city || !pointerPos) return -1;
-  ray.setFromCamera(pointer, camera);
-  const hit = ray.intersectObject(city)[0];
-  return hit ? hit.instanceId : -1;
-}
-
-function hover() {
-  const i = pick();
-  if (i === hovered) {
-    if (i >= 0) Object.assign(tip.style, { left: pointerPos.x + 'px', top: pointerPos.y + 'px' });
-    return;
-  }
-  if (hovered >= 0) paint(hovered, palette[days[hovered].level]);
-  hovered = i;
-  renderer.domElement.style.cursor = i >= 0 ? 'pointer' : 'grab';
-  if (i < 0) { gsap.to(tip, { opacity: 0, duration: 0.12 }); return; }
-  paint(i, highlight);
-  if (risen) bounce(i, 1.12);
-  const d = days[i];
-  const label = d.count === 1 ? 'contribution' : 'contributions';
-  tip.innerHTML = '';
-  const b = document.createElement('b');
-  b.textContent = d.count.toLocaleString();
-  const small = document.createElement('small');
-  small.textContent = fmt.format(new Date(d.date + 'T00:00:00Z'));
-  tip.append(b, ` ${label}`, small);
-  Object.assign(tip.style, { left: pointerPos.x + 'px', top: pointerPos.y + 'px' });
-  gsap.fromTo(tip, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power2.out', overwrite: true });
-}
 
 function intro() {
   const h1 = document.querySelector('.who h1');
   const text = h1.textContent;
   h1.textContent = '';
   [...text].forEach(ch => { const s = document.createElement('span'); s.textContent = ch === ' ' ? ' ' : ch; h1.append(s); });
-  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  tl.from('.card', { y: -28, autoAlpha: 0, duration: 0.8, stagger: 0.12 })
+  gsap.timeline({ defaults: { ease: 'power3.out' } })
+    .from('.card', { y: -28, autoAlpha: 0, duration: 0.8, stagger: 0.12 })
     .from('.who h1 span', { yPercent: 110, duration: 0.6, stagger: 0.025 }, '-=0.5')
     .from('.years button, .actions button', { y: 10, autoAlpha: 0, duration: 0.4, stagger: 0.04 }, '-=0.4')
     .from('.help', { autoAlpha: 0, y: 12, duration: 0.6 }, '-=0.2');
-  gsap.to(camera.position, { ...HOME.pos, duration: 3.4, delay: 0.4, ease: 'power3.inOut' });
-  gsap.to(controls.target, { ...HOME.target, duration: 3.4, delay: 0.4, ease: 'power3.inOut', onComplete: () => { controls.autoRotate = !reduceMotion; } });
+  city.fly(HOME.pos, HOME.target, 3.4).then(() => { city.controls.autoRotate = !reduceMotion; });
 }
 
-gsap.ticker.remove(gsap.updateRoot);
-let prev = performance.now();
-renderer.setAnimationLoop(t => {
-  gsap.updateRoot(t / 1000);
-  const dt = Math.min(0.05, (t - prev) / 1000);
-  prev = t;
-  uniforms.uTime.value = t / 1000;
-  if (city) {
-    place();
-    hover();
-    moveCars(dt);
-    moveSparks(dt);
-  }
-  controls.update();
-  composer.render();
-});
-
-applySky(sky.k);
 intro();
-
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-  composer.setSize(innerWidth, innerHeight);
-});
-
 load('last');
 </script>
 </body>
