@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mac254 · Contribution City</title>
+<meta name="description" content="Stephen Mburu's GitHub contributions as an interactive 3D city." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: rgba(13, 17, 23, 0.72);
+    --line: rgba(240, 246, 252, 0.12);
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #39d353;
+    --violet: #7c6cff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; touch-action: none; }
+  .hud { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; flex-wrap: wrap; }
+  .card { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .who { display: flex; gap: 12px; align-items: center; }
+  .who img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--violet); }
+  .who h1 { font-size: 16px; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+  .who p { margin: 2px 0 0; font-size: 12px; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+  .stats { display: flex; gap: 20px; }
+  .stat b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .years { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .years button { font: 600 12px "JetBrains Mono", monospace; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+  .years button:hover { color: var(--text); border-color: var(--muted); }
+  .years button[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .help { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); font: 12px "JetBrains Mono", monospace; color: var(--muted); white-space: nowrap; }
+  .help a { color: var(--text); }
+  #tip { position: fixed; pointer-events: none; padding: 8px 12px; border-radius: 10px; background: #161b22; border: 1px solid var(--line); font-size: 13px; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 14px)); transition: opacity .12s; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  #tip b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  #tip small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  #status { position: fixed; inset: 0; display: grid; place-items: center; font: 14px "JetBrains Mono", monospace; color: var(--muted); pointer-events: none; }
+  @media (max-width: 640px) {
+    .stats { gap: 14px; }
+    .stat b { font-size: 16px; }
+    .help { font-size: 11px; white-space: normal; text-align: center; width: calc(100% - 32px); }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="hud">
+  <div class="card">
+    <div class="who">
+      <img src="https://github.com/Mac254.png?size=88" width="44" height="44" alt="" />
+      <div>
+        <h1>Stephen Mburu</h1>
+        <p>contribution city · @Mac254</p>
+      </div>
+    </div>
+    <div class="years" id="years"></div>
+  </div>
+  <div class="card stats">
+    <div class="stat"><b id="sTotal">–</b><span>Contributions</span></div>
+    <div class="stat"><b id="sBest">–</b><span>Best day</span></div>
+    <div class="stat"><b id="sStreak">–</b><span>Longest streak</span></div>
+  </div>
+</div>
+<div id="tip"></div>
+<div id="status">Building the city…</div>
+<div class="help">drag to orbit · scroll or pinch to zoom · right-drag to pan · click a tower to see that day · <a href="https://github.com/Mac254">back to profile</a></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const USER = 'Mac254';
+const API = `https://github-contributions-api.jogruber.de/v4/${USER}`;
+const GAP = 1.25;
+const MAX_H = 14;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const palette = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'].map(c => new THREE.Color(c));
+const highlight = new THREE.Color('#b7a9ff');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0d1117');
+scene.fog = new THREE.Fog('#0d1117', 90, 170);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 500);
+camera.position.set(-38, 42, 52);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.47;
+controls.minDistance = 15;
+controls.maxDistance = 130;
+controls.autoRotate = !reduceMotion;
+controls.autoRotateSpeed = 0.6;
+controls.addEventListener('start', () => { controls.autoRotate = false; });
+
+scene.add(new THREE.HemisphereLight('#c9d1ff', '#0d1117', 0.9));
+const sun = new THREE.DirectionalLight('#ffffff', 2.2);
+sun.position.set(-30, 60, 25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 25, bottom: -25, near: 1, far: 150 });
+scene.add(sun);
+const rim = new THREE.DirectionalLight('#7c6cff', 1.2);
+rim.position.set(40, 20, -30);
+scene.add(rim);
+
+const ground = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#11161d', roughness: 0.9 }));
+ground.receiveShadow = true;
+scene.add(ground);
+
+const geometry = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+const material = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.1 });
+let city = null;
+let days = [];
+let targets = [];
+let born = 0;
+let hovered = -1;
+const dummy = new THREE.Object3D();
+
+const tip = document.getElementById('tip');
+const status = document.getElementById('status');
+const fmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+function stats(list) {
+  let best = { count: 0 }, run = 0, longest = 0, total = 0;
+  for (const d of list) {
+    total += d.count;
+    if (d.count > best.count) best = d;
+    run = d.count > 0 ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  document.getElementById('sTotal').textContent = total.toLocaleString();
+  document.getElementById('sBest').textContent = best.count.toLocaleString();
+  document.getElementById('sStreak').textContent = `${longest}d`;
+}
+
+function build(list) {
+  if (city) { scene.remove(city); city.dispose(); }
+  const first = new Date(list[0].date + 'T00:00:00Z').getUTCDay();
+  days = list.map((d, i) => ({ ...d, week: Math.floor((i + first) / 7), day: (i + first) % 7 }));
+  const weeks = days[days.length - 1].week + 1;
+  const max = Math.max(1, ...days.map(d => d.count));
+  const ox = (weeks - 1) * GAP / 2, oz = 6 * GAP / 2;
+
+  city = new THREE.InstancedMesh(geometry, material, days.length);
+  city.castShadow = city.receiveShadow = true;
+  targets = days.map((d, i) => {
+    const h = d.count ? 0.6 + MAX_H * Math.sqrt(d.count / max) : 0.2;
+    city.setColorAt(i, palette[d.level]);
+    return { x: d.week * GAP - ox, z: d.day * GAP - oz, h, delay: d.week * 18 + d.day * 6 };
+  });
+  scene.add(city);
+  ground.scale.set(weeks * GAP + 3, 0.6, 7 * GAP + 3);
+  ground.position.y = -0.3;
+  born = performance.now();
+  hovered = -1;
+  place(reduceMotion ? Infinity : 0);
+  stats(days);
+}
+
+function place(elapsed) {
+  let settled = true;
+  targets.forEach((t, i) => {
+    const p = Math.min(1, Math.max(0, (elapsed - t.delay) / 700));
+    if (p < 1) settled = false;
+    const e = 1 - Math.pow(1 - p, 3);
+    dummy.position.set(t.x, 0, t.z);
+    dummy.scale.set(0.92, Math.max(0.001, t.h * e), 0.92);
+    dummy.updateMatrix();
+    city.setMatrixAt(i, dummy.matrix);
+  });
+  city.instanceMatrix.needsUpdate = true;
+  city.computeBoundingSphere();
+  return settled;
+}
+
+function paint(i, color) {
+  city.setColorAt(i, color);
+  city.instanceColor.needsUpdate = true;
+}
+
+async function load(year) {
+  status.textContent = 'Building the city…';
+  status.style.opacity = 1;
+  try {
+    const res = await fetch(`${API}?y=${year}`);
+    if (!res.ok) throw new Error(res.status);
+    const json = await res.json();
+    const today = new Date().toISOString().slice(0, 10);
+    const list = json.contributions.filter(d => d.date <= today);
+    if (!list.length) throw new Error('empty');
+    build(list);
+    status.style.opacity = 0;
+  } catch {
+    status.textContent = 'Could not reach the contribution data. Try again in a moment.';
+  }
+}
+
+const yearsEl = document.getElementById('years');
+const now = new Date().getFullYear();
+['last', now, now - 1, now - 2].forEach((y, i) => {
+  const b = document.createElement('button');
+  b.textContent = y === 'last' ? 'Last 12 months' : y;
+  b.setAttribute('aria-pressed', i === 0);
+  b.onclick = () => {
+    yearsEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    load(y);
+  };
+  yearsEl.append(b);
+});
+
+const ray = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let pointerPos = null;
+let downAt = null;
+
+renderer.domElement.addEventListener('pointermove', e => {
+  pointerPos = { x: e.clientX, y: e.clientY };
+  pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+});
+renderer.domElement.addEventListener('pointerleave', () => { pointerPos = null; });
+renderer.domElement.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5) return;
+  pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  pointerPos = { x: e.clientX, y: e.clientY };
+  const i = pick();
+  if (i < 0) return;
+  const d = days[i].date;
+  window.open(`https://github.com/${USER}?tab=overview&from=${d}&to=${d}`, '_blank', 'noopener');
+});
+
+function pick() {
+  if (!city || !pointerPos) return -1;
+  ray.setFromCamera(pointer, camera);
+  const hit = ray.intersectObject(city)[0];
+  return hit ? hit.instanceId : -1;
+}
+
+function hover() {
+  const i = pick();
+  if (i === hovered) {
+    if (i >= 0) Object.assign(tip.style, { left: pointerPos.x + 'px', top: pointerPos.y + 'px' });
+    return;
+  }
+  if (hovered >= 0) paint(hovered, palette[days[hovered].level]);
+  hovered = i;
+  renderer.domElement.style.cursor = i >= 0 ? 'pointer' : 'grab';
+  if (i < 0) { tip.style.opacity = 0; return; }
+  paint(i, highlight);
+  const d = days[i];
+  const label = d.count === 1 ? 'contribution' : 'contributions';
+  tip.innerHTML = '';
+  const b = document.createElement('b');
+  b.textContent = d.count.toLocaleString();
+  const small = document.createElement('small');
+  small.textContent = fmt.format(new Date(d.date + 'T00:00:00Z'));
+  tip.append(b, ` ${label}`, small);
+  Object.assign(tip.style, { left: pointerPos.x + 'px', top: pointerPos.y + 'px', opacity: 1 });
+}
+
+let settled = false;
+let lastBorn = 0;
+renderer.setAnimationLoop(() => {
+  if (city) {
+    if (born !== lastBorn) { settled = false; lastBorn = born; }
+    if (!settled) settled = place(performance.now() - born);
+    hover();
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+load('last');
+</script>
+</body>
+</html>
