@@ -133,21 +133,12 @@ Framework-agnostic primitives authored once in Lit (Web Components) and consumed
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.shion.dev/api?username=Mac254&amp;custom_title=GitHub%20activity&amp;hide_rank=true&amp;show_icons=true&amp;include_all_commits=true&amp;hide_border=true&amp;theme=tokyonight&amp;bg_color=0d1117" />
-    <img src="https://github-readme-stats.shion.dev/api?username=Mac254&amp;custom_title=GitHub%20activity&amp;hide_rank=true&amp;show_icons=true&amp;include_all_commits=true&amp;hide_border=true&amp;theme=default" width="49%" alt="GitHub activity: commits, pull requests, issues and stars" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-streak-stats.herokuapp.com/?user=Mac254&amp;hide_border=true&amp;theme=tokyonight&amp;background=0d1117" />
-    <img src="https://github-readme-streak-stats.herokuapp.com/?user=Mac254&amp;hide_border=true&amp;theme=default" width="49%" alt="Contribution streak: total, current and longest" />
-  </picture>
+  <img src="https://github-readme-stats.shion.dev/api?username=Mac254&amp;custom_title=GitHub%20activity&amp;hide_rank=true&amp;card_width=495&amp;show_icons=true&amp;include_all_commits=true&amp;hide_border=true&amp;theme=tokyonight&amp;bg_color=0d1117" width="49%" alt="GitHub activity: commits, pull requests, issues and stars" />
+  <img src="https://github-readme-streak-stats.herokuapp.com/?user=Mac254&amp;hide_border=true&amp;theme=tokyonight&amp;background=0d1117" width="49%" alt="Contribution streak: total, current and longest" />
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.shion.dev/api/top-langs/?username=Mac254&amp;layout=compact&amp;langs_count=6&amp;card_width=495&amp;exclude_repo=Kenyatech,improved-KenyaTech-implimentation,Technova-&amp;hide=php,shell&amp;hide_border=true&amp;theme=tokyonight&amp;bg_color=0d1117" />
-    <img src="https://github-readme-stats.shion.dev/api/top-langs/?username=Mac254&amp;layout=compact&amp;langs_count=6&amp;card_width=495&amp;exclude_repo=Kenyatech,improved-KenyaTech-implimentation,Technova-&amp;hide=php,shell&amp;hide_border=true&amp;theme=default" width="49%" alt="Most used languages by code size" />
-  </picture>
+  <img src="https://github-readme-stats.shion.dev/api/top-langs/?username=Mac254&amp;layout=compact&amp;langs_count=6&amp;card_width=495&amp;exclude_repo=Kenyatech,improved-KenyaTech-implimentation,Technova-&amp;hide=php,shell&amp;hide_border=true&amp;theme=tokyonight&amp;bg_color=0d1117" width="49%" alt="Most used languages by code size" />
 </p>
 
 ---
