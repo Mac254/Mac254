@@ -11,7 +11,7 @@
 
 <img src="avatar.png" width="110" alt="Stephen Mburu" />
 
-### Stephen Mburu
+### Hey <img src="https://raw.githubusercontent.com/SP-XD/SP-XD/refs/heads/main/images/Developer.gif" height="28" width="28" alt="" /> I'm Stephen Mburu
 
 **Frontend Engineer · UI Systems · Motion**
 
