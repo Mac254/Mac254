@@ -86,7 +86,19 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const palette = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'].map(c => new THREE.Color(c));
 const highlight = new THREE.Color('#b7a9ff');
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const status = document.getElementById('status');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch {
+  status.innerHTML = '';
+  status.style.pointerEvents = 'auto';
+  status.append('This city needs WebGL, which your browser has turned off. ');
+  const a = Object.assign(document.createElement('a'), { href: 'https://github.com/Mac254', textContent: 'Back to the profile' });
+  a.style.color = 'var(--text)';
+  status.append(a);
+  throw new Error('webgl unavailable');
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -134,7 +146,6 @@ let hovered = -1;
 const dummy = new THREE.Object3D();
 
 const tip = document.getElementById('tip');
-const status = document.getElementById('status');
 const fmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
 function stats(list) {
