@@ -125,14 +125,14 @@ Framework-agnostic primitives authored once in Lit (Web Components) and consumed
 ## GitHub
 
 <p align="center">
-  <a href="https://mac254.github.io/Mac254/city.html">
+  <a href="https://mac254.github.io/Mac254/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green&amp;dark=true" />
       <img src="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green" width="100%" alt="Contribution calendar drawn as 3D towers" />
     </picture>
   </a>
   <br />
-  <a href="https://mac254.github.io/Mac254/city.html"><img src="https://img.shields.io/badge/Explore_the_city_in_3D-F45828?style=for-the-badge&amp;logo=threedotjs&amp;logoColor=white&amp;labelColor=F45828" alt="Explore the contribution city in 3D" /></a>
+  <a href="https://mac254.github.io/Mac254/"><img src="https://img.shields.io/badge/Enter_the_3D_site-F45828?style=for-the-badge&amp;logo=threedotjs&amp;logoColor=white&amp;labelColor=F45828" alt="Enter the 3D portfolio site" /></a>
 </p>
 
 <p align="center">
