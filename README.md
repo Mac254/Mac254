@@ -1,10 +1,6 @@
 <div align="center">
 
-<img src="avatar.png" width="104" alt="Stephen Mburu" />
-
-## Stephen Mburu
-
-**Frontend Engineer · UI Systems · Motion**
+<img src="banner.svg" width="100%" alt="Stephen Mburu, Frontend Engineer: UI Systems and Motion" />
 
 I design and build component systems that keep large interfaces fast, accessible and consistent.
 

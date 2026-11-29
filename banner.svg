@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="t d">
+  <title id="t">Stephen Mburu</title>
+  <desc id="d">Frontend Engineer, UI Systems and Motion. An animated row of 3D contribution towers rises beside the name.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0d17"/>
+      <stop offset="1" stop-color="#151a2e"/>
+    </linearGradient>
+    <radialGradient id="glowA"><stop offset="0" stop-color="#6c63ff" stop-opacity=".55"/><stop offset="1" stop-color="#6c63ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowB"><stop offset="0" stop-color="#36c5b4" stop-opacity=".35"/><stop offset="1" stop-color="#36c5b4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="name" x1="0" x2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c9c5ff"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity=".045"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="320" rx="18"/></clipPath>
+  </defs>
+  <style>
+    .glow { animation: drift 14s ease-in-out infinite alternate; }
+    .glow.b { animation-duration: 18s; animation-direction: alternate-reverse; }
+    .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: rise .9s cubic-bezier(.2,.8,.2,1) both, wave 4.8s ease-in-out infinite alternate; }
+    .in { opacity: 0; animation: enter .9s cubic-bezier(.2,.8,.2,1) forwards; }
+    .in.d1 { animation-delay: .15s; } .in.d2 { animation-delay: .35s; } .in.d3 { animation-delay: .55s; }
+    .caret { animation: blink 1.1s steps(1) infinite; }
+    @keyframes drift { from { transform: translate(0,0); } to { transform: translate(90px,30px); } }
+    @keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes wave { from { transform: scaleY(1); } to { transform: scaleY(.78); } }
+    @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; opacity: 1 !important; } }
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="320" fill="url(#bg)"/>
+    <rect width="1200" height="320" fill="url(#grid)"/>
+    <circle class="glow" cx="260" cy="60" r="300" fill="url(#glowA)"/>
+    <circle class="glow b" cx="980" cy="300" r="280" fill="url(#glowB)"/>
+    <g class="bar" style="animation-delay:0.00s,1.40s">
+      <polygon points="640,160.0 653,166.5 653,284.5 640,278.0" fill="#8a7dff" opacity=".72"/>
+      <polygon points="653,166.5 666,160.0 666,278.0 653,284.5" fill="#8a7dff" opacity=".5"/>
+      <polygon points="640,160.0 653,153.5 666,160.0 653,166.5" fill="#8a7dff"/>
+    </g>
+    <g class="bar" style="animation-delay:0.14s,1.58s">
+      <polygon points="670,213.5 683,220.0 683,276.0 670,269.5" fill="#5a55e6" opacity=".72"/>
+      <polygon points="683,220.0 696,213.5 696,269.5 683,276.0" fill="#5a55e6" opacity=".5"/>
+      <polygon points="670,213.5 683,207.0 696,213.5 683,220.0" fill="#5a55e6"/>
+    </g>
+    <g class="bar" style="animation-delay:0.28s,1.76s">
+      <polygon points="700,165.0 713,171.5 713,267.5 700,261.0" fill="#6c63ff" opacity=".72"/>
+      <polygon points="713,171.5 726,165.0 726,261.0 713,267.5" fill="#6c63ff" opacity=".5"/>
+      <polygon points="700,165.0 713,158.5 726,165.0 713,171.5" fill="#6c63ff"/>
+    </g>
+    <g class="bar" style="animation-delay:0.42s,1.94s">
+      <polygon points="730,112.5 743,119.0 743,259.0 730,252.5" fill="#36c5b4" opacity=".72"/>
+      <polygon points="743,119.0 756,112.5 756,252.5 743,259.0" fill="#36c5b4" opacity=".5"/>
+      <polygon points="730,112.5 743,106.0 756,112.5 743,119.0" fill="#36c5b4"/>
+    </g>
+    <g class="bar" style="animation-delay:0.56s,2.12s">
+      <polygon points="760,118.0 773,124.5 773,250.5 760,244.0" fill="#8a7dff" opacity=".72"/>
+      <polygon points="773,124.5 786,118.0 786,244.0 773,250.5" fill="#8a7dff" opacity=".5"/>
+      <polygon points="760,118.0 773,111.5 786,118.0 773,124.5" fill="#8a7dff"/>
+    </g>
+    <g class="bar" style="animation-delay:0.70s,2.30s">
+      <polygon points="790,117.5 803,124.0 803,242.0 790,235.5" fill="#8a7dff" opacity=".72"/>
+      <polygon points="803,124.0 816,117.5 816,235.5 803,242.0" fill="#8a7dff" opacity=".5"/>
+      <polygon points="790,117.5 803,111.0 816,117.5 803,124.0" fill="#8a7dff"/>
+    </g>
+    <g class="bar" style="animation-delay:0.84s,2.48s">
+      <polygon points="820,147.0 833,153.5 833,233.5 820,227.0" fill="#6c63ff" opacity=".72"/>
+      <polygon points="833,153.5 846,147.0 846,227.0 833,233.5" fill="#6c63ff" opacity=".5"/>
+      <polygon points="820,147.0 833,140.5 846,147.0 833,153.5" fill="#6c63ff"/>
+    </g>
+    <g class="bar" style="animation-delay:0.98s,2.66s">
+      <polygon points="850,184.5 863,191.0 863,225.0 850,218.5" fill="#4b4fc0" opacity=".72"/>
+      <polygon points="863,191.0 876,184.5 876,218.5 863,225.0" fill="#4b4fc0" opacity=".5"/>
+      <polygon points="850,184.5 863,178.0 876,184.5 863,191.0" fill="#4b4fc0"/>
+    </g>
+    <g class="bar" style="animation-delay:1.12s,2.84s">
+      <polygon points="880,138.0 893,144.5 893,216.5 880,210.0" fill="#5a55e6" opacity=".72"/>
+      <polygon points="893,144.5 906,138.0 906,210.0 893,216.5" fill="#5a55e6" opacity=".5"/>
+      <polygon points="880,138.0 893,131.5 906,138.0 893,144.5" fill="#5a55e6"/>
+    </g>
+    <g class="bar" style="animation-delay:1.26s,3.02s">
+      <polygon points="910,145.5 923,152.0 923,208.0 910,201.5" fill="#5a55e6" opacity=".72"/>
+      <polygon points="923,152.0 936,145.5 936,201.5 923,208.0" fill="#5a55e6" opacity=".5"/>
+      <polygon points="910,145.5 923,139.0 936,145.5 923,152.0" fill="#5a55e6"/>
+    </g>
+    <g class="bar" style="animation-delay:1.40s,3.20s">
+      <polygon points="940,121.0 953,127.5 953,199.5 940,193.0" fill="#5a55e6" opacity=".72"/>
+      <polygon points="953,127.5 966,121.0 966,193.0 953,199.5" fill="#5a55e6" opacity=".5"/>
+      <polygon points="940,121.0 953,114.5 966,121.0 953,127.5" fill="#5a55e6"/>
+    </g>
+    <g class="bar" style="animation-delay:1.54s,3.38s">
+      <polygon points="970,66.5 983,73.0 983,191.0 970,184.5" fill="#8a7dff" opacity=".72"/>
+      <polygon points="983,73.0 996,66.5 996,184.5 983,191.0" fill="#8a7dff" opacity=".5"/>
+      <polygon points="970,66.5 983,60.0 996,66.5 983,73.0" fill="#8a7dff"/>
+    </g>
+    <g class="bar" style="animation-delay:1.68s,3.56s">
+      <polygon points="1000,104.0 1013,110.5 1013,182.5 1000,176.0" fill="#5a55e6" opacity=".72"/>
+      <polygon points="1013,110.5 1026,104.0 1026,176.0 1013,182.5" fill="#5a55e6" opacity=".5"/>
+      <polygon points="1000,104.0 1013,97.5 1026,104.0 1013,110.5" fill="#5a55e6"/>
+    </g>
+    <g class="bar" style="animation-delay:1.82s,3.74s">
+      <polygon points="1030,79.5 1043,86.0 1043,174.0 1030,167.5" fill="#6c63ff" opacity=".72"/>
+      <polygon points="1043,86.0 1056,79.5 1056,167.5 1043,174.0" fill="#6c63ff" opacity=".5"/>
+      <polygon points="1030,79.5 1043,73.0 1056,79.5 1043,86.0" fill="#6c63ff"/>
+    </g>
+    <g class="bar" style="animation-delay:1.96s,3.92s">
+      <polygon points="1060,33.0 1073,39.5 1073,165.5 1060,159.0" fill="#8a7dff" opacity=".72"/>
+      <polygon points="1073,39.5 1086,33.0 1086,159.0 1073,165.5" fill="#8a7dff" opacity=".5"/>
+      <polygon points="1060,33.0 1073,26.5 1086,33.0 1073,39.5" fill="#8a7dff"/>
+    </g>
+    <g class="bar" style="animation-delay:2.10s,4.10s">
+      <polygon points="1090,46.5 1103,53.0 1103,157.0 1090,150.5" fill="#8a7dff" opacity=".72"/>
+      <polygon points="1103,53.0 1116,46.5 1116,150.5 1103,157.0" fill="#8a7dff" opacity=".5"/>
+      <polygon points="1090,46.5 1103,40.0 1116,46.5 1103,53.0" fill="#8a7dff"/>
+    </g>
+    <g class="in d1"><text x="72" y="136" font-size="60" font-weight="700" letter-spacing="-1.5" fill="url(#name)">Stephen Mburu</text></g>
+    <g class="in d2"><text x="74" y="180" font-size="22" font-weight="500" fill="#a9a6ff">Frontend Engineer · UI Systems · Motion</text></g>
+    <g class="in d3">
+      <text class="mono" x="74" y="236" font-size="16" fill="#8b93a7"><tspan fill="#36c5b4">~/mac254</tspan> $ building interfaces that scale<tspan class="caret" fill="#c9c5ff"> ▍</tspan></text>
+    </g>
+  </g>
+</svg>
