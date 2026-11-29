@@ -7,6 +7,7 @@ I design and build component systems that keep large interfaces fast, accessible
 [![Email](https://img.shields.io/badge/Email-mburustephen167%40gmail.com-F45828?style=flat-square&logo=gmail&logoColor=white)](mailto:mburustephen167@gmail.com)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Stephen%20Mburu-F45828?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/stephen-mburu-5330a5222/)
 [![Portfolio](https://img.shields.io/badge/Portfolio-mac254.dev-F45828?style=flat-square&logo=vercel&logoColor=white)](https://mac254.dev)
+[![3D site](https://img.shields.io/badge/3D_site-mac254.github.io-F45828?style=flat-square&logo=threedotjs&logoColor=white)](https://mac254.github.io/Mac254/)
 
 **[About](#about) · [Expertise](#core-expertise) · [Stack](#tech-stack) · [Work](#featured-work) · [GitHub](#github)**
 
