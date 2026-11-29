@@ -1,21 +1,12 @@
 <div align="center">
 
-```txt
-███╗   ███╗ █████╗  ██████╗██████╗ ███████╗██╗  ██╗
-████╗ ████║██╔══██╗██╔════╝╚════██╗██╔════╝██║  ██║
-██╔████╔██║███████║██║      █████╔╝███████╗███████║
-██║╚██╔╝██║██╔══██║██║     ██╔═══╝ ╚════██║╚════██║
-██║ ╚═╝ ██║██║  ██║╚██████╗███████╗███████║     ██║
-╚═╝     ╚═╝╚═╝  ╚═╝ ╚═════╝╚══════╝╚══════╝     ╚═╝
-```
+<img src="avatar.png" width="104" alt="Stephen Mburu" />
 
-<img src="avatar.png" width="110" alt="Stephen Mburu" />
-
-### Hey <img src="https://raw.githubusercontent.com/SP-XD/SP-XD/refs/heads/main/images/Developer.gif" height="28" width="28" alt="" /> I'm Stephen Mburu
+## Stephen Mburu
 
 **Frontend Engineer · UI Systems · Motion**
 
-[![Typing SVG](https://readme-typing-svg.demolab.com/?font=Fira+Code&size=18&pause=1400&typeSpeed=60&deleteSpeed=35&color=6C63FF&center=true&vCenter=true&width=620&lines=Interfaces+That+Tell+A+Story;Frontend+Engineer+%C2%B7+UI+Systems;Motion%2C+Emotion%2C+Performance;Building+Interfaces+That+Scale)](https://git.io/typing-svg)
+I design and build component systems that keep large interfaces fast, accessible and consistent.
 
 [![Email](https://img.shields.io/badge/Email-mburustephen167%40gmail.com-6C63FF?style=flat-square&logo=gmail&logoColor=white)](mailto:mburustephen167@gmail.com)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Stephen%20Mburu-6C63FF?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/stephen-mburu-5330a5222/)
@@ -46,8 +37,6 @@ const stephen = {
 ```
 
 **Building** DarkMatter UI — a framework-agnostic Web Components library: design tokens via CSS variables, Storybook coverage for every state, accessibility built in, not patched on.
-
-**Open to** UI-heavy web apps and open-source frontend collaboration.
 
 ---
 
@@ -138,22 +127,13 @@ Framework-agnostic primitives authored once in Lit (Web Components) and consumed
 
 ## GitHub
 
-### Contributions in 3D
-
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green&amp;dark=true" />
-    <img src="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green" width="100%" alt="Contribution calendar drawn as 3D towers" />
-  </picture>
-</p>
-
-### Overview
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=Mac254&theme=github_dark" />
-    <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=Mac254&theme=github" width="100%" alt="GitHub profile summary for Mac254" />
-  </picture>
+  <a href="https://github.com/Mac254">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green&amp;dark=true" />
+      <img src="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green" width="100%" alt="Contribution calendar drawn as 3D towers" />
+    </picture>
+  </a>
 </p>
 
 <p align="center">
@@ -167,45 +147,10 @@ Framework-agnostic primitives authored once in Lit (Web Components) and consumed
   </picture>
 </p>
 
-### Languages
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.shion.dev/api/top-langs/?username=Mac254&theme=tokyonight&hide_border=true&layout=compact&langs_count=6&exclude_repo=Kenyatech,improved-KenyaTech-implimentation,Technova-&hide=php,shell" />
     <img src="https://github-readme-stats.shion.dev/api/top-langs/?username=Mac254&theme=default&hide_border=true&layout=compact&langs_count=6&exclude_repo=Kenyatech,improved-KenyaTech-implimentation,Technova-&hide=php,shell" height="200" alt="Most used languages by code size" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=Mac254&theme=github_dark" />
-    <img src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=Mac254&theme=github" height="200" alt="Most used languages by commit count" />
-  </picture>
-</p>
-
-### Activity
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-activity-graph.vercel.app/graph?username=Mac254&theme=tokyo-night&hide_border=true" />
-    <img src="https://github-readme-activity-graph.vercel.app/graph?username=Mac254&theme=github-light&hide_border=true" width="100%" alt="Contribution activity over the past year" />
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=Mac254&theme=github_dark" />
-    <img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=Mac254&theme=github" height="200" alt="Contribution totals: commits, stars and pull requests" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=Mac254&theme=github_dark&utcOffset=3" />
-    <img src="https://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=Mac254&theme=github&utcOffset=3" height="200" alt="Commits by time of day" />
-  </picture>
-</p>
-
-### Trophies
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-trophies.vercel.app/?username=Mac254&theme=tokyonight&no-frame=true&no-bg=true&column=7&margin-w=8&margin-h=8" />
-    <img src="https://github-trophies.vercel.app/?username=Mac254&theme=flat&no-frame=true&no-bg=true&column=7&margin-w=8&margin-h=8" alt="GitHub achievement trophies" />
   </picture>
 </p>
 
@@ -213,17 +158,9 @@ Framework-agnostic primitives authored once in Lit (Web Components) and consumed
 
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://quotes-github-readme.vercel.app/api?type=horizontal&theme=tokyonight" />
-  <img src="https://quotes-github-readme.vercel.app/api?type=horizontal&theme=light" alt="Random dev quote" />
-</picture>
+### Let's build something
 
-### Let's build something.
-
-[![Email](https://img.shields.io/badge/Email-mburustephen167%40gmail.com-6C63FF?style=flat-square&logo=gmail&logoColor=white)](mailto:mburustephen167@gmail.com)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Stephen%20Mburu-6C63FF?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/stephen-mburu-5330a5222/)
-[![Portfolio](https://img.shields.io/badge/Portfolio-mac254.dev-6C63FF?style=flat-square&logo=vercel&logoColor=white)](https://mac254.dev)
-
-[![Profile views](https://komarev.com/ghpvc/?username=Mac254&label=Profile%20views&color=6C63FF&style=flat-square)](https://github.com/Mac254)
+Open to UI-heavy product work, design systems and frontend architecture.
+The fastest way to reach me is [email](mailto:mburustephen167@gmail.com).
 
 </div>
