@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Stephen Mburu · Frontend Engineer</title>
-<meta name="description" content="Stephen Mburu, frontend engineer for UI systems and motion. A scroll through a 3D city built from a year of GitHub contributions." />
+<meta name="description" content="Stephen Mburu, frontend engineer and graphic designer: UI systems, motion and brand identity. A scroll through a 3D city built from a year of GitHub contributions." />
 <meta name="theme-color" content="#0A0A0A" />
 <meta property="og:title" content="Stephen Mburu · Frontend Engineer" />
 <meta property="og:description" content="UI systems and motion. Scroll through a city built from a year of commits." />
@@ -95,7 +95,7 @@
   .story .panel .num { color: var(--accent); }
 
   .expertise { padding-top: 24vh; padding-bottom: 12vh; }
-  .expertise h2, .work h2 { margin: 12px 0 40px; font: 400 clamp(56px, 9vw, 150px)/.9 var(--display); text-transform: uppercase; }
+  .expertise h2, .work h2 { margin: 12px 0 40px; font: 400 clamp(56px, 9vw, 150px)/1 var(--display); text-transform: uppercase; }
   .rows { border-top: 1px solid var(--line); }
   .rowx { display: grid; grid-template-columns: 64px 1fr 1.2fr; gap: 24px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid var(--line); position: relative; }
   .rowx::before { content: ""; position: absolute; inset: 0; background: var(--accent); transform: scaleY(0); transform-origin: bottom; transition: transform .5s cubic-bezier(.7,0,.2,1); z-index: -1; }
@@ -104,7 +104,7 @@
   .rowx .n { font: 13px var(--mono); color: var(--accent); }
   .rowx:hover .n { color: #0A0A0A; }
   .rowx .t { font: 400 clamp(26px, 3.2vw, 46px)/1 var(--display); text-transform: uppercase; }
-  .rowx .d { color: var(--muted); transition: color .3s; }
+  .rowx .d { color: #C4C4CC; transition: color .3s; }
 
   .marquee { padding: 10vh 0; overflow: hidden; white-space: nowrap; }
   .marquee .track { display: inline-flex; gap: 48px; font: 400 clamp(64px, 11vw, 180px)/1 var(--display); text-transform: uppercase; will-change: transform; }
@@ -112,12 +112,12 @@
   .marquee .track span.dot { color: var(--accent); -webkit-text-stroke: 0; }
 
   .work { padding-top: 14vh; padding-bottom: 14vh; }
-  .project { display: grid; grid-template-columns: 1fr auto; gap: 18px 40px; padding: 40px 0; border-bottom: 1px solid var(--line); }
+  .project { display: grid; grid-template-columns: 1fr auto; gap: 22px 40px; padding: 56px 0 48px; border-bottom: 1px solid var(--line); }
   .project:first-of-type { border-top: 1px solid var(--line); }
-  .project h3 { margin: 0; font: 400 clamp(52px, 8vw, 132px)/.9 var(--display); text-transform: uppercase; transition: color .4s, transform .6s cubic-bezier(.2,.8,.2,1); }
-  .project:hover h3 { color: var(--accent); transform: translateX(14px); }
+  .project h3 { margin: 0; padding-top: .06em; font: 400 clamp(48px, 7vw, 116px)/1.04 var(--display); text-transform: uppercase; transition: color .4s, translate .6s cubic-bezier(.2,.8,.2,1); }
+  .project:hover h3 { color: var(--accent); translate: 14px 0; }
   .project .kind { font: 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .16em; align-self: center; text-align: right; }
-  .project p { grid-column: 1 / -1; margin: 0; max-width: 60ch; color: var(--muted); }
+  .project p { grid-column: 1 / -1; margin: 0; max-width: 60ch; color: #D4D4D8; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.65; }
   .tags { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
   .tags span { font: 12px var(--mono); padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); }
 
@@ -135,7 +135,24 @@
   .btn:hover { background: var(--ink); color: #0A0A0A; border-color: var(--ink); }
   .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 12vh; font: 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
 
+
+  .design { padding-top: 16vh; }
+  .design-head { display: grid; grid-template-columns: 1fr minmax(260px, 420px); gap: 24px 56px; align-items: end; margin-bottom: 7vh; }
+  .design h2 { margin: 12px 0 0; font: 400 clamp(56px, 9vw, 150px)/1 var(--display); text-transform: uppercase; }
+  .design h2 .outline { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+  .design-head p { margin: 0; color: #D4D4D8; font-size: clamp(16px, 1.3vw, 19px); }
+  .design-head p strong { color: var(--accent); font-weight: 500; }
+  .gallery { height: 100svh; display: flex; align-items: center; margin: 0 calc(-1 * var(--gutter)); overflow: hidden; }
+  .strip { display: flex; gap: clamp(16px, 2.4vw, 36px); padding: 0 var(--gutter); will-change: transform; }
+  .shot { flex: none; position: relative; height: min(66svh, 640px); border-radius: 14px; overflow: hidden; background: #141414; }
+  .shot img { display: block; height: 100%; width: auto; transition: scale 1s cubic-bezier(.2,.8,.2,1); }
+  .shot:hover img { scale: 1.05; }
+  .shot .cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 2px; padding: 40px 18px 16px; background: linear-gradient(transparent, rgba(10,10,10,.85)); font: 11px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+  .shot .cap b { font: 400 clamp(18px, 1.6vw, 24px)/1.1 var(--display); letter-spacing: .01em; color: #fff; }
+
   @media (max-width: 760px) {
+    .design-head { grid-template-columns: 1fr; }
+    .shot { height: 58svh; }
     .nav ul { display: none; }
     .progress { display: none; }
     .rowx { grid-template-columns: 40px 1fr; }
@@ -174,6 +191,7 @@
     <li><a href="#city">City</a></li>
     <li><a href="#expertise">Expertise</a></li>
     <li><a href="#work">Work</a></li>
+    <li><a href="#design">Design</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
 </nav>
@@ -181,10 +199,10 @@
 
 <main id="top">
   <section class="hero" data-step>
-    <span class="eyebrow">Frontend engineer · UI systems · Motion</span>
+    <span class="eyebrow">Frontend engineer · Graphic designer · Motion</span>
     <h1><span class="line"><span>Stephen</span></span><span class="line"><span class="outline">Mburu</span></span></h1>
     <div class="row">
-      <p>I design and build <strong>component systems</strong> that keep large interfaces fast, accessible and consistent.</p>
+      <p>I build <strong>component systems</strong> that keep large interfaces fast and consistent, and design <strong>brands</strong> people remember.</p>
       <div class="scroll-cue"><i></i>Scroll into the city</div>
     </div>
   </section>
@@ -233,6 +251,7 @@
       <div class="rowx"><span class="n">06</span><span class="t">Full-stack capability</span><span class="d">Node.js and Express APIs backed by Redis, so I can own a feature end to end.</span></div>
       <div class="rowx"><span class="n">07</span><span class="t">Accessibility</span><span class="d">Semantic HTML, keyboard navigation and ARIA patterns built in at the component level.</span></div>
       <div class="rowx"><span class="n">08</span><span class="t">Performance</span><span class="d">Bundle-size discipline, code-splitting and render-path awareness across every build.</span></div>
+      <div class="rowx"><span class="n">09</span><span class="t">Graphic design</span><span class="d">Logos, brand identities, posters, social campaigns and print, from brief to camera-ready files.</span></div>
     </div>
   </section>
 
@@ -258,6 +277,27 @@
       <p>A reading assistant that wires an AI backend into a vanilla JavaScript frontend, with loading, error and streaming states handled explicitly.</p>
       <div class="tags"><span>JavaScript</span><span>AI integration</span><span>HTML</span><span>CSS</span></div>
     </a>
+  </section>
+
+  <section class="design" id="design" data-step>
+    <div class="design-head">
+      <div>
+        <span class="eyebrow">Graphic design</span>
+        <h2><span class="line"><span>Design</span></span><span class="line"><span class="outline">Creatives</span></span></h2>
+      </div>
+      <p>Alongside the code I run <strong>Design Creatives</strong>, a graphic design studio for brand identities, posters, social campaigns and print. Same eye for systems, different canvas.</p>
+    </div>
+    <div class="gallery"><div class="strip">
+      <a class="shot" href="design/dc-storefront.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/dc-storefront.webp" width="1350" height="900" alt="Design Creatives: Storefront & signage" loading="lazy" decoding="async" /><span class="cap"><b>Design Creatives</b>Storefront & signage</span></a>
+      <a class="shot" href="design/dc-brand.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/dc-brand.webp" width="1350" height="900" alt="Design Creatives: Brand identity" loading="lazy" decoding="async" /><span class="cap"><b>Design Creatives</b>Brand identity</span></a>
+      <a class="shot" href="design/poster-clients.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-clients.webp" width="720" height="900" alt="We welcome all clients: Poster" loading="lazy" decoding="async" /><span class="cap"><b>We welcome all clients</b>Poster</span></a>
+      <a class="shot" href="design/poster-brand-needs.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-brand-needs.webp" width="720" height="900" alt="Take what your brand needs: Tear-off poster" loading="lazy" decoding="async" /><span class="cap"><b>Take what your brand needs</b>Tear-off poster</span></a>
+      <a class="shot" href="design/dc-merch.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/dc-merch.webp" width="840" height="900" alt="Design Creatives: Merchandise" loading="lazy" decoding="async" /><span class="cap"><b>Design Creatives</b>Merchandise</span></a>
+      <a class="shot" href="design/poster-refresh.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-refresh.webp" width="720" height="900" alt="Your brand needs a refresh: Poster" loading="lazy" decoding="async" /><span class="cap"><b>Your brand needs a refresh</b>Poster</span></a>
+      <a class="shot" href="design/poster-stand-out.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-stand-out.webp" width="720" height="900" alt="We help your brand stand out: Campaign poster" loading="lazy" decoding="async" /><span class="cap"><b>We help your brand stand out</b>Campaign poster</span></a>
+      <a class="shot" href="design/mericash-storefront.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/mericash-storefront.webp" width="1440" height="900" alt="Mericash: Fintech brand identity" loading="lazy" decoding="async" /><span class="cap"><b>Mericash</b>Fintech brand identity</span></a>
+      <a class="shot" href="design/poster-december.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-december.webp" width="720" height="900" alt="Happy December: Seasonal poster" loading="lazy" decoding="async" /><span class="cap"><b>Happy December</b>Seasonal poster</span></a>
+    </div></div>
   </section>
 
   <section class="numbers" data-step>
@@ -323,15 +363,17 @@ const hasGL = webglAvailable();
 const city = hasGL ? createCity({ interactive: false, sky: 1 }) : null;
 if (!hasGL) document.querySelector('.veil').style.background = 'radial-gradient(80% 60% at 50% 30%, #2a140c, #0A0A0A)';
 
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
 async function boot() {
   const notes = ['Laying the streets', 'Raising the towers', 'Switching on the lights'];
   notes.forEach((n, i) => gsap.delayedCall(i * 0.8, () => { loadNote.textContent = n; }));
   try {
-    if (city) await city.load('last');
+    if (city) await Promise.race([city.load('last'), wait(9000).then(() => { throw new Error('slow'); })]);
   } catch {
     loadNote.textContent = 'Data is offline, showing the site anyway';
   }
-  await document.fonts.ready;
+  await Promise.race([document.fonts.ready, wait(2500)]);
   creep.kill();
   await gsap.to(progress, { v: 100, duration: 0.5, ease: 'power2.inOut', onUpdate: showProgress });
   fillNumbers();
@@ -376,7 +418,7 @@ function scrollScenes() {
   words.innerHTML = html.replace(/(<em>.*?<\/em>|[^\s<]+)/g, m => `<span class="w">${m}</span>`);
   gsap.to('.statement .w', { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top 70%', end: 'bottom 60%', scrub: true } });
 
-  document.querySelectorAll('.expertise h2 .line > span, .work h2 .line > span, .contact h2 .line > span').forEach(el => {
+  document.querySelectorAll('.expertise h2 .line > span, .work h2 .line > span, .design h2 .line > span, .contact h2 .line > span').forEach(el => {
     gsap.from(el, { yPercent: 110, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
   gsap.utils.toArray('.rowx').forEach(r => gsap.from(r, { y: 40, autoAlpha: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: r, start: 'top 92%' } }));
@@ -385,6 +427,11 @@ function scrollScenes() {
     const o = { v: 0 }, end = +el.dataset.count, suffix = el.dataset.suffix || '';
     gsap.to(o, { v: end, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' }, onUpdate: () => { el.textContent = Math.round(o.v) + suffix; } });
   });
+
+  const strip = document.querySelector('.strip');
+  const distance = () => Math.max(0, strip.scrollWidth - innerWidth);
+  gsap.to(strip, { x: () => -distance(), ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top top', end: () => '+=' + distance(), pin: true, scrub: 1, invalidateOnRefresh: true, refreshPriority: -1 } });
+  gsap.from('.shot', { yPercent: 12, autoAlpha: 0, duration: 1, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.gallery', start: 'top 80%' } });
 
   const track = document.querySelector('.marquee .track');
   const items = ['React', 'Vue', 'Angular', 'Svelte', 'Lit', 'TypeScript', 'GSAP', 'Lenis', 'Three.js', 'Node.js', 'Bun', 'Redis'];
@@ -399,6 +446,8 @@ function scrollScenes() {
 
   if (city) cameraScenes();
   dots();
+  addEventListener('load', () => ScrollTrigger.refresh());
+  document.querySelectorAll('.shot img').forEach(img => img.complete || img.addEventListener('load', () => ScrollTrigger.refresh(), { once: true }));
 }
 
 function cameraScenes() {
@@ -448,11 +497,11 @@ function cameraScenes() {
   tl.to({}, { duration: 0.4 }, 6.6);
 
   gsap.timeline({ scrollTrigger: { trigger: '.expertise', start: 'top bottom', end: () => `+=${document.querySelector('.contact').offsetTop - document.querySelector('.expertise').offsetTop}`, scrub: 1.5 } })
-    .to('.shade', { opacity: 0.72, duration: 0.15, ease: 'none' }, 0)
+    .to('.shade', { opacity: 0.88, duration: 0.15, ease: 'none' }, 0)
     .to(cam, { x: 55, y: 40, z: -30, duration: 0.5, ease: 'none' }, 0)
     .to(cam, { x: 40, y: 26, z: 60, duration: 0.5, ease: 'none' }, 0.5)
     .to(look, { x: 0, y: 2, z: 0, duration: 1, ease: 'none' }, 0)
-    .to('.shade', { opacity: 0.72, duration: 0.7 }, 0.15);
+    .to('.shade', { opacity: 0.88, duration: 0.7 }, 0.15);
 
   gsap.timeline({ scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'top top', scrub: 1.5 } })
     .to('.shade', { opacity: 0.15, ease: 'none' }, 0)
@@ -480,11 +529,11 @@ if (fine && !reduceMotion) {
     el.addEventListener('pointerenter', () => {
       const text = el.dataset.cursor;
       label.textContent = text || '';
-      gsap.to(ring, { scale: text ? 2 : 1.5, backgroundColor: text ? '#F45828' : 'rgba(244,88,40,0.12)', borderColor: text ? '#F45828' : 'rgba(244,88,40,0.8)', duration: 0.35 });
+      gsap.to(ring, { scale: text ? 2 : 1.5, xPercent: text ? 70 : 0, yPercent: text ? 70 : 0, backgroundColor: text ? '#F45828' : 'rgba(244,88,40,0.12)', borderColor: text ? '#F45828' : 'rgba(244,88,40,0.8)', duration: 0.35 });
       gsap.to(label, { opacity: text ? 1 : 0, duration: 0.2 });
     });
     el.addEventListener('pointerleave', () => {
-      gsap.to(ring, { scale: 1, backgroundColor: 'rgba(0,0,0,0)', borderColor: 'rgba(255,255,255,0.5)', duration: 0.35 });
+      gsap.to(ring, { scale: 1, xPercent: 0, yPercent: 0, backgroundColor: 'rgba(0,0,0,0)', borderColor: 'rgba(255,255,255,0.5)', duration: 0.35 });
       gsap.to(label, { opacity: 0, duration: 0.2 });
     });
   });
