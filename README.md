@@ -126,8 +126,8 @@ Framework-agnostic primitives authored once in Lit (Web Components) and consumed
 <p align="center">
   <a href="https://mac254.github.io/Mac254/city.html">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;colors=1c1c1f,4a2216,8a3519,c9461f,F45828&amp;dark=true" />
-      <img src="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;colors=1c1c1f,4a2216,8a3519,c9461f,F45828" width="100%" alt="Contribution calendar drawn as 3D towers" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green&amp;dark=true" />
+      <img src="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green" width="100%" alt="Contribution calendar drawn as 3D towers" />
     </picture>
   </a>
   <br />
