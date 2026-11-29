@@ -7,42 +7,42 @@
 <meta name="description" content="Stephen Mburu's GitHub contributions as an interactive 3D city." />
 <link rel="icon" href="avatar.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0d1117;
-    --panel: rgba(13, 17, 23, 0.72);
-    --line: rgba(240, 246, 252, 0.12);
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --accent: #39d353;
-    --violet: #7c6cff;
+    --bg: #0A0A0A;
+    --panel: rgba(20, 20, 20, 0.78);
+    --line: rgba(255, 255, 255, 0.1);
+    --text: #FFFFFF;
+    --muted: #A1A1AA;
+    --accent: #F45828;
+    --slate: #3F3F46;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Outfit, system-ui, sans-serif; overflow: hidden; }
   canvas { display: block; touch-action: none; }
   .hud { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; flex-wrap: wrap; }
   .card { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .who { display: flex; gap: 12px; align-items: center; }
-  .who img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--violet); }
-  .who h1 { font-size: 16px; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+  .who img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent); }
+  .who h1 { font: 400 20px/1.05 Anton, Impact, sans-serif; margin: 0; letter-spacing: 0.02em; text-transform: uppercase; }
   .who p { margin: 2px 0 0; font-size: 12px; color: var(--muted); font-family: "JetBrains Mono", monospace; }
   .stats { display: flex; gap: 20px; }
-  .stat b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stat b { display: block; font: 400 24px/1.1 Anton, Impact, sans-serif; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
   .stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
   .years { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
   .years button { font: 600 12px "JetBrains Mono", monospace; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
   .years button:hover { color: var(--text); border-color: var(--muted); }
-  .years button[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .years button[aria-pressed="true"] { color: #FFFFFF; background: var(--accent); border-color: var(--accent); }
   .help { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); font: 12px "JetBrains Mono", monospace; color: var(--muted); white-space: nowrap; }
   .help a { color: var(--text); }
-  #tip { position: fixed; pointer-events: none; padding: 8px 12px; border-radius: 10px; background: #161b22; border: 1px solid var(--line); font-size: 13px; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 14px)); transition: opacity .12s; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  #tip { position: fixed; pointer-events: none; padding: 8px 12px; border-radius: 10px; background: #141414; border: 1px solid var(--line); font-size: 13px; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 14px)); transition: opacity .12s; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
   #tip b { color: var(--accent); font-variant-numeric: tabular-nums; }
   #tip small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
   #status { position: fixed; inset: 0; display: grid; place-items: center; font: 14px "JetBrains Mono", monospace; color: var(--muted); pointer-events: none; }
   @media (max-width: 640px) {
     .stats { gap: 14px; }
-    .stat b { font-size: 16px; }
+    .stat b { font-size: 19px; }
     .help { font-size: 11px; white-space: normal; text-align: center; width: calc(100% - 32px); }
   }
 </style>
@@ -84,8 +84,8 @@ const API = `https://github-contributions-api.jogruber.de/v4/${USER}`;
 const GAP = 1.25;
 const MAX_H = 14;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const palette = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'].map(c => new THREE.Color(c));
-const highlight = new THREE.Color('#b7a9ff');
+const palette = ['#1c1c1f', '#4a2216', '#8a3519', '#c9461f', '#F45828'].map(c => new THREE.Color(c));
+const highlight = new THREE.Color('#FDE7DF');
 
 const status = document.getElementById('status');
 let renderer;
@@ -107,8 +107,8 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#0d1117');
-scene.fog = new THREE.Fog('#0d1117', 90, 170);
+scene.background = new THREE.Color('#0A0A0A');
+scene.fog = new THREE.Fog('#0A0A0A', 90, 170);
 
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 500);
 camera.position.set(-38, 42, 52);
@@ -122,18 +122,18 @@ controls.autoRotate = !reduceMotion;
 controls.autoRotateSpeed = 0.6;
 controls.addEventListener('start', () => { controls.autoRotate = false; });
 
-scene.add(new THREE.HemisphereLight("#e8fff0", "#0d1117", 0.7));
+scene.add(new THREE.HemisphereLight("#ffffff", "#0A0A0A", 0.7));
 const sun = new THREE.DirectionalLight('#ffffff', 2.2);
 sun.position.set(-30, 60, 25);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 25, bottom: -25, near: 1, far: 150 });
 scene.add(sun);
-const rim = new THREE.DirectionalLight('#7c6cff', 1.2);
+const rim = new THREE.DirectionalLight('#F45828', 0.9);
 rim.position.set(40, 20, -30);
 scene.add(rim);
 
-const ground = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#11161d', roughness: 0.9 }));
+const ground = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 }));
 ground.receiveShadow = true;
 scene.add(ground);
 

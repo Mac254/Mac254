@@ -4,9 +4,9 @@
 
 I design and build component systems that keep large interfaces fast, accessible and consistent.
 
-[![Email](https://img.shields.io/badge/Email-mburustephen167%40gmail.com-6C63FF?style=flat-square&logo=gmail&logoColor=white)](mailto:mburustephen167@gmail.com)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Stephen%20Mburu-6C63FF?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/stephen-mburu-5330a5222/)
-[![Portfolio](https://img.shields.io/badge/Portfolio-mac254.dev-6C63FF?style=flat-square&logo=vercel&logoColor=white)](https://mac254.dev)
+[![Email](https://img.shields.io/badge/Email-mburustephen167%40gmail.com-F45828?style=flat-square&logo=gmail&logoColor=white)](mailto:mburustephen167@gmail.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Stephen%20Mburu-F45828?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/stephen-mburu-5330a5222/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-mac254.dev-F45828?style=flat-square&logo=vercel&logoColor=white)](https://mac254.dev)
 
 **[About](#about) · [Expertise](#core-expertise) · [Stack](#tech-stack) · [Work](#featured-work) · [GitHub](#github)**
 
@@ -126,21 +126,21 @@ Framework-agnostic primitives authored once in Lit (Web Components) and consumed
 <p align="center">
   <a href="https://mac254.github.io/Mac254/city.html">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green&amp;dark=true" />
-      <img src="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green" width="100%" alt="Contribution calendar drawn as 3D towers" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;colors=1c1c1f,4a2216,8a3519,c9461f,F45828&amp;dark=true" />
+      <img src="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;colors=1c1c1f,4a2216,8a3519,c9461f,F45828" width="100%" alt="Contribution calendar drawn as 3D towers" />
     </picture>
   </a>
   <br />
-  <a href="https://mac254.github.io/Mac254/city.html"><img src="https://img.shields.io/badge/Explore_the_city_in_3D-39d353?style=for-the-badge&amp;logo=threedotjs&amp;logoColor=0d1117&amp;labelColor=39d353" alt="Explore the contribution city in 3D" /></a>
+  <a href="https://mac254.github.io/Mac254/city.html"><img src="https://img.shields.io/badge/Explore_the_city_in_3D-F45828?style=for-the-badge&amp;logo=threedotjs&amp;logoColor=white&amp;labelColor=F45828" alt="Explore the contribution city in 3D" /></a>
 </p>
 
 <p align="center">
-  <img src="https://github-readme-stats.shion.dev/api?username=Mac254&amp;custom_title=GitHub%20activity&amp;hide_rank=true&amp;card_width=495&amp;show_icons=true&amp;include_all_commits=true&amp;hide_border=true&amp;theme=tokyonight&amp;bg_color=0d1117" width="49%" alt="GitHub activity: commits, pull requests, issues and stars" />
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=Mac254&amp;hide_border=true&amp;theme=tokyonight&amp;background=0d1117" width="49%" alt="Contribution streak: total, current and longest" />
+  <img src="https://github-readme-stats.shion.dev/api?username=Mac254&amp;custom_title=GitHub%20activity&amp;hide_rank=true&amp;card_width=495&amp;show_icons=true&amp;include_all_commits=true&amp;hide_border=true&amp;title_color=F45828&amp;icon_color=F45828&amp;text_color=E4E4E7&amp;bg_color=0A0A0A" width="49%" alt="GitHub activity: commits, pull requests, issues and stars" />
+  <img src="https://github-readme-streak-stats.herokuapp.com/?user=Mac254&amp;hide_border=true&amp;background=0A0A0A&amp;ring=F45828&amp;fire=F45828&amp;currStreakLabel=F45828&amp;currStreakNum=FFFFFF&amp;sideNums=FFFFFF&amp;sideLabels=A1A1AA&amp;dates=A1A1AA&amp;stroke=3F3F46" width="49%" alt="Contribution streak: total, current and longest" />
 </p>
 
 <p align="center">
-  <img src="https://github-readme-stats.shion.dev/api/top-langs/?username=Mac254&amp;layout=compact&amp;langs_count=6&amp;card_width=495&amp;exclude_repo=Kenyatech,improved-KenyaTech-implimentation,Technova-&amp;hide=php,shell&amp;hide_border=true&amp;theme=tokyonight&amp;bg_color=0d1117" width="49%" alt="Most used languages by code size" />
+  <img src="https://github-readme-stats.shion.dev/api/top-langs/?username=Mac254&amp;layout=compact&amp;langs_count=6&amp;card_width=495&amp;exclude_repo=Kenyatech,improved-KenyaTech-implimentation,Technova-&amp;hide=php,shell&amp;hide_border=true&amp;title_color=F45828&amp;icon_color=F45828&amp;text_color=E4E4E7&amp;bg_color=0A0A0A" width="49%" alt="Most used languages by code size" />
 </p>
 
 ---
