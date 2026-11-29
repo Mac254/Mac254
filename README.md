@@ -138,6 +138,15 @@ Framework-agnostic primitives authored once in Lit (Web Components) and consumed
 
 ## GitHub
 
+### Contributions in 3D
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="profile-3d-contrib/profile-night-rainbow.svg" />
+    <img src="profile-3d-contrib/profile-green-animate.svg" width="100%" alt="Contribution calendar drawn as 3D towers" />
+  </picture>
+</p>
+
 ### Overview
 
 <p align="center">
