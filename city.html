@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-sky="night">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,6 +39,13 @@
   #tip { position: fixed; pointer-events: none; padding: 8px 12px; border-radius: 10px; background: #141414; border: 1px solid var(--line); font-size: 13px; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 14px)); transition: opacity .12s; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
   #tip b { color: var(--accent); font-variant-numeric: tabular-nums; }
   #tip small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  :root[data-sky="day"] { --panel: rgba(247, 245, 242, 0.82); --line: rgba(10, 10, 10, 0.1); --text: #0A0A0A; --muted: #5E5E66; }
+  :root[data-sky="day"] #tip { background: #FFFFFF; }
+  html, body, .card, .years button, .help, #tip { transition: background-color .6s, color .6s, border-color .6s; }
+  .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .actions button { font: 600 12px "JetBrains Mono", monospace; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .actions button:hover { border-color: var(--accent); color: var(--accent); }
+  .actions .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   #status { position: fixed; inset: 0; display: grid; place-items: center; font: 14px "JetBrains Mono", monospace; color: var(--muted); pointer-events: none; }
   @media (max-width: 640px) {
     .stats { gap: 14px; }
@@ -64,6 +71,11 @@
       </div>
     </div>
     <div class="years" id="years"></div>
+    <div class="actions">
+      <button id="sky" type="button"><span class="dot"></span><span id="skyLabel">Night</span></button>
+      <button id="best" type="button">Fly to best day</button>
+      <button id="reset" type="button">Reset view</button>
+    </div>
   </div>
   <div class="card stats">
     <div class="stat"><b id="sTotal">–</b><span>Contributions</span></div>
@@ -73,19 +85,29 @@
 </div>
 <div id="tip"></div>
 <div id="status">Building the city…</div>
-<div class="help">drag to orbit · scroll or pinch to zoom · right-drag to pan · click a tower to see that day · <a href="https://github.com/Mac254">back to profile</a></div>
+<div class="help">drag to orbit · scroll or pinch to zoom · right-drag to pan · click a building to see that day · <a href="https://github.com/Mac254">back to profile</a></div>
 
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const USER = 'Mac254';
 const API = `https://github-contributions-api.jogruber.de/v4/${USER}`;
 const GAP = 1.25;
 const MAX_H = 14;
+const ORANGE = '#F45828';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const palette = ['#1c1c1f', '#4a2216', '#8a3519', '#c9461f', '#F45828'].map(c => new THREE.Color(c));
+const palette = ['#2a2a2e', '#5a2a1a', '#9a3c1c', '#d24a20', ORANGE].map(c => new THREE.Color(c));
 const highlight = new THREE.Color('#FDE7DF');
+const C = c => new THREE.Color(c);
+const SKY = {
+  day:   { bg: C('#F7F5F2'), ground: C('#E9E6E2'), plate: C('#D6D1CB'), road: C('#3F3F46'), hemi: 2.1, sun: 3.2, sunColor: C('#FFF4EC'), rim: 0.25, bloom: 0.12, exposure: 1.15, stars: 0, windows: 0, label: C('#3F3F46'), car: C('#3F3F46'), orb: new THREE.Vector3(-20, 62, -80) },
+  night: { bg: C('#0A0A0A'), ground: C('#0E0E0F'), plate: C('#161617'), road: C('#111112'), hemi: 0.35, sun: 0.45, sunColor: C('#FFD2C0'), rim: 0.9, bloom: 0.6, exposure: 1.05, stars: 1, windows: 1, label: C('#A1A1AA'), car: C('#FFFFFF'), orb: new THREE.Vector3(34, 16, -70) },
+};
 
 const status = document.getElementById('status');
 let renderer;
@@ -100,54 +122,156 @@ try {
   status.append(a);
   throw new Error('webgl unavailable');
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#0A0A0A');
-scene.fog = new THREE.Fog('#0A0A0A', 90, 170);
+scene.background = SKY.night.bg.clone();
+scene.fog = new THREE.Fog(SKY.night.bg.clone(), 110, 230);
 
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 500);
-camera.position.set(-38, 42, 52);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 600);
+const HOME = { pos: new THREE.Vector3(-36, 34, 50), target: new THREE.Vector3(0, 2, 0) };
+camera.position.set(-90, 80, 120);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI * 0.47;
-controls.minDistance = 15;
-controls.maxDistance = 130;
+controls.maxPolarAngle = Math.PI * 0.48;
+controls.minDistance = 8;
+controls.maxDistance = 150;
 controls.autoRotate = !reduceMotion;
-controls.autoRotateSpeed = 0.6;
-controls.addEventListener('start', () => { controls.autoRotate = false; });
+controls.autoRotateSpeed = 0.5;
+controls.target.copy(HOME.target);
 
-scene.add(new THREE.HemisphereLight("#ffffff", "#0A0A0A", 0.7));
-const sun = new THREE.DirectionalLight('#ffffff', 2.2);
+let flight = reduceMotion ? null : { from: camera.position.clone(), to: HOME.pos.clone(), fromT: controls.target.clone(), toT: HOME.target.clone(), start: performance.now(), dur: 2600 };
+if (reduceMotion) camera.position.copy(HOME.pos);
+controls.addEventListener('start', () => { controls.autoRotate = false; flight = null; });
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.6, 0.5, 0.8);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+const hemi = new THREE.HemisphereLight('#ffffff', '#0A0A0A', 0.35);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffffff', 0.45);
 sun.position.set(-30, 60, 25);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 25, bottom: -25, near: 1, far: 150 });
+Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 26, bottom: -26, near: 1, far: 160 });
 scene.add(sun);
-const rim = new THREE.DirectionalLight('#F45828', 0.9);
+const rim = new THREE.DirectionalLight(ORANGE, 0.9);
 rim.position.set(40, 20, -30);
 scene.add(rim);
 
-const ground = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 }));
-ground.receiveShadow = true;
-scene.add(ground);
+const world = new THREE.Mesh(new THREE.CircleGeometry(260, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: SKY.night.ground, roughness: 1 }));
+world.position.y = -0.62;
+world.receiveShadow = true;
+scene.add(world);
 
+const plate = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: SKY.night.plate, roughness: 0.85 }));
+plate.receiveShadow = true;
+scene.add(plate);
+
+const orb = new THREE.Mesh(new THREE.SphereGeometry(7, 48, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(ORANGE).multiplyScalar(1.6), fog: false }));
+orb.position.copy(SKY.night.orb);
+scene.add(orb);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: ORANGE, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+halo.scale.setScalar(46);
+orb.add(halo);
+
+const stars = (() => {
+  const n = 1400, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const t = Math.random() * Math.PI * 2, p = Math.acos(Math.random() * 0.92), r = 240;
+    pos.set([r * Math.sin(p) * Math.cos(t), r * Math.cos(p) + 10, r * Math.sin(p) * Math.sin(t)], i * 3);
+  }
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ color: '#FDE7DF', size: 1.6, sizeAttenuation: false, transparent: true, opacity: 1, fog: false, depthWrite: false });
+  return new THREE.Points(g, m);
+})();
+scene.add(stars);
+
+const uniforms = { uTime: { value: 0 }, uNight: { value: 1 } };
 const geometry = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-const material = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.1 });
-let city = null;
-let days = [];
-let targets = [];
-let born = 0;
-let hovered = -1;
-const dummy = new THREE.Object3D();
+const material = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.15 });
+material.onBeforeCompile = shader => {
+  Object.assign(shader.uniforms, uniforms);
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vObjN;')
+    .replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 cityPos = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        cityPos = instanceMatrix * cityPos;
+      #endif
+      vWPos = (modelMatrix * cityPos).xyz;
+      vObjN = normal;`);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vObjN;\nuniform float uTime;\nuniform float uNight;\nfloat cityHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      float side = 1.0 - step(0.5, abs(vObjN.y));
+      float roof = step(0.5, vObjN.y);
+      diffuseColor.rgb *= mix(1.0, 0.62, side);`)
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      vec3 tint = vec3(1.0);
+      #ifdef USE_COLOR
+        tint = vColor.rgb;
+      #endif
+      float across = abs(vObjN.x) > 0.5 ? vWPos.z : vWPos.x;
+      vec2 cell = vec2(across * 3.4, vWPos.y * 2.6);
+      vec2 f = fract(cell);
+      float pane = step(0.22, f.x) * step(f.x, 0.78) * step(0.28, f.y) * step(f.y, 0.78);
+      vec2 id = floor(cell) + floor(vWPos.xz / 1.25) * 17.0;
+      float lum = dot(tint, vec3(0.3, 0.59, 0.11));
+      float on = step(cityHash(id + floor(uTime * 0.08 + cityHash(id) * 9.0)), 0.18 + lum * 1.3);
+      vec3 glow = mix(vec3(1.0, 0.52, 0.25), vec3(1.0, 0.88, 0.78), cityHash(id * 1.7));
+      totalEmissiveRadiance += side * pane * on * glow * 1.05 * uNight * step(0.3, vWPos.y);
+      totalEmissiveRadiance += roof * tint * 0.35 * uNight;`);
+};
 
+const dynamic = new THREE.Group();
+scene.add(dynamic);
+let city = null, days = [], targets = [], born = 0, hovered = -1, bestIndex = -1, beacon = null, cars = null, ring = null;
+const dummy = new THREE.Object3D();
 const tip = document.getElementById('tip');
 const fmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const monthFmt = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
+const labelMats = [];
+
+function glowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,1)');
+  r.addColorStop(0.25, 'rgba(255,255,255,0.35)');
+  r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+function textPlane(text, size, letter = 6) {
+  const c = document.createElement('canvas');
+  const g = c.getContext('2d');
+  const font = `${size}px Anton, Impact, sans-serif`;
+  g.font = font;
+  c.width = Math.ceil(g.measureText(text).width + text.length * letter + 16);
+  c.height = Math.ceil(size * 1.35);
+  g.font = font;
+  g.letterSpacing = `${letter}px`;
+  g.fillStyle = '#ffffff';
+  g.textBaseline = 'middle';
+  g.fillText(text, 8, c.height / 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return { tex, aspect: c.width / c.height };
+}
 
 function stats(list) {
   let best = { count: 0 }, run = 0, longest = 0, total = 0;
@@ -162,43 +286,145 @@ function stats(list) {
   document.getElementById('sStreak').textContent = `${longest}d`;
 }
 
+function clearDynamic() {
+  dynamic.traverse(o => { o.geometry?.dispose(); if (o.material) [o.material].flat().forEach(m => { m.map?.dispose(); m.dispose(); }); });
+  dynamic.clear();
+  labelMats.length = 0;
+}
+
 function build(list) {
   if (city) { scene.remove(city); city.dispose(); }
+  clearDynamic();
   const first = new Date(list[0].date + 'T00:00:00Z').getUTCDay();
   days = list.map((d, i) => ({ ...d, week: Math.floor((i + first) / 7), day: (i + first) % 7 }));
   const weeks = days[days.length - 1].week + 1;
   const max = Math.max(1, ...days.map(d => d.count));
   const ox = (weeks - 1) * GAP / 2, oz = 6 * GAP / 2;
+  const W = weeks * GAP + 3, D = 7 * GAP + 3;
 
   city = new THREE.InstancedMesh(geometry, material, days.length);
   city.castShadow = city.receiveShadow = true;
+  bestIndex = 0;
   targets = days.map((d, i) => {
-    const h = d.count ? 0.6 + MAX_H * Math.sqrt(d.count / max) : 0.2;
+    if (d.count > days[bestIndex].count) bestIndex = i;
+    const h = d.count ? 0.6 + MAX_H * Math.sqrt(d.count / max) : 0.18;
     city.setColorAt(i, palette[d.level]);
-    return { x: d.week * GAP - ox, z: d.day * GAP - oz, h, delay: d.week * 18 + d.day * 6 };
+    return { x: d.week * GAP - ox, z: d.day * GAP - oz, h, delay: d.week * 16 + d.day * 5 };
   });
   scene.add(city);
-  ground.scale.set(weeks * GAP + 3, 0.6, 7 * GAP + 3);
-  ground.position.y = -0.3;
+  plate.scale.set(W, 0.6, D);
+  plate.position.y = -0.3;
+
+  buildRoads(W, D);
+  buildMonths(ox, oz, D);
+  buildBeacon();
+
   born = performance.now();
   hovered = -1;
   place(reduceMotion ? Infinity : 0);
   stats(days);
 }
 
+function buildRoads(W, D) {
+  const pad = 2.6;
+  const rw = W + pad * 2, rd = D + pad * 2;
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(rw + 2.4, rd + 2.4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: SKY.night.road, roughness: 0.95 }));
+  road.userData.road = true;
+  road.position.y = -0.6;
+  road.receiveShadow = true;
+  road.renderOrder = -1;
+  dynamic.add(road);
+  const lineMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(ORANGE).multiplyScalar(1.4) });
+  const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.9, 0.08).rotateX(-Math.PI / 2), lineMat, 400);
+  let n = 0;
+  const addDash = (x, z, rot) => { dummy.position.set(x, -0.58, z); dummy.rotation.set(0, rot, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); dash.setMatrixAt(n++, dummy.matrix); };
+  for (let x = -rw / 2; x <= rw / 2 && n < 396; x += 2) { addDash(x, -rd / 2, 0); addDash(x, rd / 2, 0); }
+  for (let z = -rd / 2 + 2; z < rd / 2 && n < 398; z += 2) { addDash(-rw / 2, z, Math.PI / 2); addDash(rw / 2, z, Math.PI / 2); }
+  dash.count = n;
+  dynamic.add(dash);
+  ring = { w: rw, d: rd };
+
+  const count = 46;
+  cars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.16, 0.22), new THREE.MeshBasicMaterial({ color: '#ffffff' }), count);
+  cars.userData.lanes = Array.from({ length: count }, (_, i) => ({ t: Math.random(), speed: (0.012 + Math.random() * 0.01) * (i % 2 ? 1 : -1), lane: i % 2 ? 0.45 : -0.45 }));
+  cars.userData.colors = cars.userData.lanes.map((l, i) => new THREE.Color(l.speed > 0 ? '#FFF4EC' : ORANGE).multiplyScalar(l.speed > 0 ? 1.15 : 1.3));
+  cars.userData.colors.forEach((c, i) => cars.setColorAt(i, c));
+  dynamic.add(cars);
+}
+
+function ringPoint(t, lane) {
+  const { w, d } = ring, L = 2 * (w + d);
+  let s = ((t % 1) + 1) % 1 * L;
+  if (s < w) return [-w / 2 + s, -d / 2 - lane, 0];
+  s -= w; if (s < d) return [w / 2 + lane, -d / 2 + s, Math.PI / 2];
+  s -= d; if (s < w) return [w / 2 - s, d / 2 + lane, 0];
+  s -= w; return [-w / 2 - lane, d / 2 - s, Math.PI / 2];
+}
+
+function moveCars(dt) {
+  if (!cars) return;
+  cars.userData.lanes.forEach((l, i) => {
+    if (!reduceMotion) l.t += l.speed * dt * 1.6;
+    const [x, z, r] = ringPoint(l.t, l.lane);
+    dummy.position.set(x, -0.47, z);
+    dummy.rotation.set(0, r, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    cars.setMatrixAt(i, dummy.matrix);
+  });
+  cars.instanceMatrix.needsUpdate = true;
+}
+
+function buildMonths(ox, oz, D) {
+  let last = -1;
+  days.forEach(d => {
+    const m = new Date(d.date + 'T00:00:00Z').getUTCMonth();
+    if (m === last) return;
+    last = m;
+    if (d.week > days[days.length - 1].week - 1) return;
+    const { tex, aspect } = textPlane(monthFmt.format(new Date(d.date + 'T00:00:00Z')).toUpperCase(), 64);
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: SKY.night.label, depthWrite: false });
+    labelMats.push(mat);
+    const h = 1.1;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h).rotateX(-Math.PI / 2), mat);
+    mesh.position.set(d.week * GAP - ox + h * aspect / 2 - 0.5, -0.29, D / 2 - 0.9);
+    dynamic.add(mesh);
+  });
+}
+
+function buildBeacon() {
+  const t = targets[bestIndex];
+  beacon = new THREE.Group();
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.35, 40, 16, 1, true).translate(0, 20, 0), new THREE.MeshBasicMaterial({ color: ORANGE, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(ORANGE).multiplyScalar(3) }));
+  const light = new THREE.PointLight(ORANGE, 30, 18, 1.6);
+  const { tex, aspect } = textPlane(`BEST DAY · ${days[bestIndex].count.toLocaleString()}`, 64, 4);
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: '#ffffff', transparent: true, depthWrite: false }));
+  tag.scale.set(1.3 * aspect, 1.3, 1);
+  tag.position.y = 2.2;
+  beacon.add(beam, lamp, light, tag);
+  beacon.userData = { beam, lamp, light, tag };
+  beacon.position.set(t.x, t.h + 0.35, t.z);
+  beacon.visible = false;
+  dynamic.add(beacon);
+  applySky(skyMix);
+}
+
 function place(elapsed) {
   let settled = true;
   targets.forEach((t, i) => {
-    const p = Math.min(1, Math.max(0, (elapsed - t.delay) / 700));
+    const p = Math.min(1, Math.max(0, (elapsed - t.delay) / 750));
     if (p < 1) settled = false;
     const e = 1 - Math.pow(1 - p, 3);
     dummy.position.set(t.x, 0, t.z);
+    dummy.rotation.set(0, 0, 0);
     dummy.scale.set(0.92, Math.max(0.001, t.h * e), 0.92);
     dummy.updateMatrix();
     city.setMatrixAt(i, dummy.matrix);
   });
   city.instanceMatrix.needsUpdate = true;
   city.computeBoundingSphere();
+  if (settled && beacon) beacon.visible = true;
   return settled;
 }
 
@@ -211,7 +437,7 @@ async function load(year) {
   status.textContent = 'Building the city…';
   status.style.opacity = 1;
   try {
-    const res = await fetch(`${API}?y=${year}`);
+    const [res] = await Promise.all([fetch(`${API}?y=${year}`), document.fonts.load('64px Anton').catch(() => {})]);
     if (!res.ok) throw new Error(res.status);
     const json = await res.json();
     const today = new Date().toISOString().slice(0, 10);
@@ -228,6 +454,7 @@ const yearsEl = document.getElementById('years');
 const now = new Date().getFullYear();
 ['last', now, now - 1, now - 2].forEach((y, i) => {
   const b = document.createElement('button');
+  b.type = 'button';
   b.textContent = y === 'last' ? 'Last 12 months' : y;
   b.setAttribute('aria-pressed', i === 0);
   b.onclick = () => {
@@ -236,6 +463,59 @@ const now = new Date().getFullYear();
   };
   yearsEl.append(b);
 });
+
+function fly(pos, target) {
+  controls.autoRotate = false;
+  flight = { from: camera.position.clone(), to: pos, fromT: controls.target.clone(), toT: target, start: performance.now(), dur: reduceMotion ? 1 : 1600 };
+}
+document.getElementById('best').onclick = () => {
+  if (bestIndex < 0) return;
+  const t = targets[bestIndex];
+  fly(new THREE.Vector3(t.x - 15, t.h + 9, t.z + 21), new THREE.Vector3(t.x, t.h * 0.8, t.z));
+};
+document.getElementById('reset').onclick = () => fly(HOME.pos.clone(), HOME.target.clone());
+
+const hour = new Date().getHours();
+let skyTarget = hour >= 6 && hour < 18 ? 0 : 1;
+let skyMix = skyTarget;
+const skyBtn = document.getElementById('sky');
+const skyLabel = document.getElementById('skyLabel');
+function syncSkyUi() {
+  document.documentElement.dataset.sky = skyTarget ? 'night' : 'day';
+  skyLabel.textContent = skyTarget ? 'Switch to day' : 'Switch to night';
+  skyBtn.setAttribute('aria-label', skyLabel.textContent);
+}
+skyBtn.onclick = () => { skyTarget = 1 - skyTarget; syncSkyUi(); };
+syncSkyUi();
+
+const tmp = new THREE.Color();
+function applySky(k) {
+  const d = SKY.day, n = SKY.night, lerp = (a, b) => a + (b - a) * k;
+  scene.background.copy(d.bg).lerp(n.bg, k);
+  scene.fog.color.copy(scene.background);
+  world.material.color.copy(d.ground).lerp(n.ground, k);
+  plate.material.color.copy(d.plate).lerp(n.plate, k);
+  hemi.intensity = lerp(d.hemi, n.hemi);
+  sun.intensity = lerp(d.sun, n.sun);
+  sun.color.copy(d.sunColor).lerp(n.sunColor, k);
+  rim.intensity = lerp(d.rim, n.rim);
+  bloom.strength = lerp(d.bloom, n.bloom);
+  renderer.toneMappingExposure = lerp(d.exposure, n.exposure);
+  stars.material.opacity = k;
+  stars.visible = k > 0.01;
+  uniforms.uNight.value = k;
+  orb.position.copy(d.orb).lerp(n.orb, k);
+  orb.material.color.set(ORANGE).multiplyScalar(lerp(1.0, 1.6));
+  halo.material.opacity = lerp(0.3, 0.55);
+  dynamic.children.forEach(o => { if (o.userData.road) o.material.color.copy(d.road).lerp(n.road, k); });
+  labelMats.forEach(m => m.color.copy(d.label).lerp(n.label, k));
+  if (cars) cars.userData.colors.forEach((c, i) => cars.setColorAt(i, tmp.copy(d.car).lerp(c, k)));
+  if (cars) cars.instanceColor.needsUpdate = true;
+  if (beacon) {
+    beacon.userData.beam.material.opacity = lerp(0.12, 0.35);
+    beacon.userData.tag.material.color.copy(d.label).lerp(C('#FFFFFF'), k);
+  }
+}
 
 const ray = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -287,22 +567,44 @@ function hover() {
   Object.assign(tip.style, { left: pointerPos.x + 'px', top: pointerPos.y + 'px', opacity: 1 });
 }
 
-let settled = false;
-let lastBorn = 0;
-renderer.setAnimationLoop(() => {
+let settled = false, lastBorn = 0, prev = performance.now();
+const ease = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.05, (now - prev) / 1000);
+  prev = now;
+  uniforms.uTime.value = now / 1000;
+  if (flight) {
+    const p = Math.min(1, (now - flight.start) / flight.dur), e = ease(p);
+    camera.position.lerpVectors(flight.from, flight.to, e);
+    controls.target.lerpVectors(flight.fromT, flight.toT, e);
+    if (p >= 1) flight = null;
+  }
+  if (Math.abs(skyMix - skyTarget) > 0.001) {
+    skyMix += (skyTarget - skyMix) * (reduceMotion ? 1 : Math.min(1, dt * 2.2));
+    applySky(skyMix);
+  }
   if (city) {
-    if (born !== lastBorn) { settled = false; lastBorn = born; }
-    if (!settled) settled = place(performance.now() - born);
+    if (born !== lastBorn) { settled = false; lastBorn = born; applySky(skyMix); }
+    if (!settled) settled = place(now - born);
     hover();
+    moveCars(dt);
+    if (beacon && !reduceMotion) {
+      const pulse = 0.5 + 0.5 * Math.sin(now / 420);
+      beacon.userData.light.intensity = 18 + 22 * pulse;
+      beacon.userData.lamp.scale.setScalar(0.85 + 0.3 * pulse);
+    }
   }
   controls.update();
-  renderer.render(scene, camera);
+  composer.render();
 });
+
+applySky(skyMix);
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
 });
 
 load('last');
