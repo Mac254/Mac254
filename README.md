@@ -124,12 +124,14 @@ Framework-agnostic primitives authored once in Lit (Web Components) and consumed
 ## GitHub
 
 <p align="center">
-  <a href="https://github.com/Mac254">
+  <a href="https://mac254.github.io/Mac254/city.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green&amp;dark=true" />
       <img src="https://ssr-contributions-svg.vercel.app/_/Mac254?chart=3dbar&amp;gap=0.6&amp;scale=2&amp;gradient=true&amp;flatten=0&amp;animation=wave&amp;animation_duration=3&amp;format=svg&amp;weeks=40&amp;theme=green" width="100%" alt="Contribution calendar drawn as 3D towers" />
     </picture>
   </a>
+  <br />
+  <a href="https://mac254.github.io/Mac254/city.html"><img src="https://img.shields.io/badge/Explore_the_city_in_3D-39d353?style=for-the-badge&amp;logo=threedotjs&amp;logoColor=0d1117&amp;labelColor=39d353" alt="Explore the contribution city in 3D" /></a>
 </p>
 
 <p align="center">
