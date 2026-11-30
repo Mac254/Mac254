@@ -136,21 +136,40 @@ export function createCity({ mount = document.body, interactive = true, sky: sta
       .replace('#include <color_fragment>', `#include <color_fragment>
         float side = 1.0 - step(0.5, abs(vObjN.y));
         float roof = step(0.5, vObjN.y);
-        diffuseColor.rgb *= mix(1.0, 0.62, side);`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float across = abs(vObjN.x) > 0.5 ? vWPos.z : vWPos.x;
+        vec2 cell = vec2(across * 3.4, vWPos.y * 2.6);
+        vec2 f = fract(cell);
+        vec2 px = max(fwidth(cell), vec2(1e-4));
+        vec2 edgeLo = smoothstep(vec2(0.2, 0.26) - px, vec2(0.2, 0.26) + px, f);
+        vec2 edgeHi = 1.0 - smoothstep(vec2(0.8) - px, vec2(0.8) + px, f);
+        float pane = edgeLo.x * edgeLo.y * edgeHi.x * edgeHi.y;
+        float near = 1.0 - smoothstep(0.03, 0.09, max(px.x, px.y));
+        float mullion = smoothstep(0.035 - px.x, 0.035 + px.x, abs(f.x - 0.5));
+        float transom = smoothstep(0.03 - px.y, 0.03 + px.y, abs(f.y - 0.62));
+        pane *= mix(1.0, mullion * transom, near);
+        float sill = near * (smoothstep(0.2 - px.y, 0.2, f.y) - smoothstep(0.26, 0.26 + px.y, f.y)) * edgeLo.x * edgeHi.x;
+        pane = mix(0.25, pane, 1.0 - smoothstep(0.35, 0.8, max(px.x, px.y)));
+        float glass = side * pane * step(0.3, vWPos.y);
+        vec2 winId = floor(cell) + floor(vWPos.xz / 1.25) * 17.0;
         vec3 tint = vec3(1.0);
         #ifdef USE_COLOR
           tint = vColor.rgb;
         #endif
-        float across = abs(vObjN.x) > 0.5 ? vWPos.z : vWPos.x;
-        vec2 cell = vec2(across * 3.4, vWPos.y * 2.6);
-        vec2 f = fract(cell);
-        float pane = step(0.22, f.x) * step(f.x, 0.78) * step(0.28, f.y) * step(f.y, 0.78);
-        vec2 id = floor(cell) + floor(vWPos.xz / 1.25) * 17.0;
+        diffuseColor.rgb *= mix(1.0, 0.62, side);
+        diffuseColor.rgb += side * sill * 0.12;
+        vec3 glassBase = mix(vec3(0.035, 0.04, 0.05), tint * 0.22, 0.35) * (0.8 + 0.4 * cityHash(winId * 3.1));
+        diffuseColor.rgb = mix(diffuseColor.rgb, glassBase, glass);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, 0.08, glass);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float lum = dot(tint, vec3(0.3, 0.59, 0.11));
-        float on = step(cityHash(id + floor(uTime * 0.08 + cityHash(id) * 9.0)), 0.18 + lum * 1.3);
-        vec3 glow = mix(vec3(1.0, 0.52, 0.25), vec3(1.0, 0.88, 0.78), cityHash(id * 1.7));
-        totalEmissiveRadiance += side * pane * on * glow * 1.05 * uNight * step(0.3, vWPos.y);
+        float on = step(cityHash(winId + floor(uTime * 0.08 + cityHash(winId) * 9.0)), 0.18 + lum * 1.3);
+        vec3 glow = mix(vec3(1.0, 0.52, 0.25), vec3(1.0, 0.88, 0.78), cityHash(winId * 1.7));
+        float fres = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.0);
+        vec3 skyTone = mix(vec3(0.62, 0.66, 0.72), vec3(0.08, 0.08, 0.1), uNight);
+        float streak = 0.55 + 0.45 * sin(vWPos.y * 0.9 + across * 2.3);
+        totalEmissiveRadiance += glass * skyTone * (0.06 + 0.5 * fres) * streak * (1.0 - 0.7 * uNight);
+        totalEmissiveRadiance += glass * on * glow * mix(0.06, 1.05, uNight);
         totalEmissiveRadiance += roof * tint * 0.35 * uNight;`);
   };
 
