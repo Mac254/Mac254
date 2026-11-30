@@ -10,6 +10,8 @@ export const USER = 'Mac254';
 const API = `https://github-contributions-api.jogruber.de/v4/${USER}`;
 const GAP = 1.25;
 const MAX_H = 14;
+const AVE = 3.4;
+const SPLIT = 4;
 export const ORANGE = '#F45828';
 const C = c => new THREE.Color(c);
 const palette = ['#2a2a2e', '#5a2a1a', '#9a3c1c', '#d24a20', ORANGE].map(C);
@@ -238,8 +240,9 @@ export function createCity({ mount = document.body, interactive = true, sky: sta
     const days = list.map((d, i) => ({ ...d, week: Math.floor((i + first) / 7), day: (i + first) % 7 }));
     const weeks = days[days.length - 1].week + 1;
     const max = Math.max(1, ...days.map(d => d.count));
-    const ox = (weeks - 1) * GAP / 2, oz = 6 * GAP / 2;
-    const W = weeks * GAP + 3, D = 7 * GAP + 3;
+    const ox = (weeks - 1) * GAP / 2, oz = (6 * GAP + AVE) / 2;
+    const W = weeks * GAP + 3, D = 7 * GAP + 3 + AVE;
+    const aveZ = ((SPLIT - 1) * GAP + SPLIT * GAP + AVE) / 2 - oz;
 
     city = new THREE.InstancedMesh(geometry, material, days.length);
     city.castShadow = city.receiveShadow = true;
@@ -248,19 +251,20 @@ export function createCity({ mount = document.body, interactive = true, sky: sta
       if (d.count > days[bestIndex].count) bestIndex = i;
       const h = d.count ? 0.6 + MAX_H * Math.sqrt(d.count / max) : 0.18;
       city.setColorAt(i, palette[d.level]);
-      return { x: d.week * GAP - ox, z: d.day * GAP - oz, h };
+      return { x: d.week * GAP - ox, z: d.day * GAP + (d.day >= SPLIT ? AVE : 0) - oz, h };
     });
     Object.assign(state, {
       days, targets, bestIndex, risen: false,
       top: days.map((_, i) => i).sort((a, b) => days[b].count - days[a].count).slice(0, 3),
       stats: computeStats(days),
       size: { w: W, d: D },
+      avenue: { z: aveZ, w: W },
     });
     anim = targets.map(() => ({ p: 0, bump: 1 }));
     scene.add(city);
     plate.scale.set(W, 0.6, D);
     plate.position.y = -0.3;
-    buildRoads(W, D);
+    buildRoads(W, D, aveZ);
     buildMonths(ox, D);
     buildBeacon();
     buildSparks();
@@ -298,7 +302,7 @@ export function createCity({ mount = document.body, interactive = true, sky: sta
     });
   }
 
-  function buildRoads(W, D) {
+  function buildRoads(W, D, aveZ) {
     const pad = 2.6;
     const rw = W + pad * 2, rd = D + pad * 2;
     const road = new THREE.Mesh(new THREE.PlaneGeometry(rw + 2.4, rd + 2.4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: SKY.night.road, roughness: 0.95 }));
@@ -311,13 +315,40 @@ export function createCity({ mount = document.body, interactive = true, sky: sta
     const addDash = (x, z, rot) => { dummy.position.set(x, -0.58, z); dummy.rotation.set(0, rot, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); dash.setMatrixAt(n++, dummy.matrix); };
     for (let x = -rw / 2; x <= rw / 2 && n < 396; x += 2) { addDash(x, -rd / 2, 0); addDash(x, rd / 2, 0); }
     for (let z = -rd / 2 + 2; z < rd / 2 && n < 398; z += 2) { addDash(-rw / 2, z, Math.PI / 2); addDash(rw / 2, z, Math.PI / 2); }
+    for (let x = -W / 2 + 0.6; x <= W / 2 && n < 400; x += 2) { dummy.position.set(x, 0.012, aveZ); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); dash.setMatrixAt(n++, dummy.matrix); }
     dash.count = n;
     dynamic.add(dash);
+
+    const avenue = new THREE.Mesh(new THREE.PlaneGeometry(W, AVE - 0.5).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: SKY.night.road, roughness: 0.9 }));
+    avenue.userData.road = true;
+    avenue.position.set(0, 0.006, aveZ);
+    avenue.receiveShadow = true;
+    dynamic.add(avenue);
+
+    const lampCount = Math.floor(W / 3.2) * 2;
+    const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.025, 0.035, 1.1, 6).translate(0, 0.55, 0), new THREE.MeshStandardMaterial({ color: '#3F3F46', roughness: 0.6 }), lampCount);
+    const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 10, 10), new THREE.MeshBasicMaterial({ color: C('#FFD2B0').multiplyScalar(2.2) }), lampCount);
+    let m = 0;
+    for (let x = -W / 2 + 1.6; x < W / 2 && m < lampCount; x += 3.2) {
+      for (const sideZ of [-1, 1]) {
+        dummy.position.set(x + (sideZ > 0 ? 1.6 : 0), 0, aveZ + sideZ * (AVE / 2 - 0.15));
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        poles.setMatrixAt(m, dummy.matrix);
+        dummy.position.y = 1.12;
+        dummy.updateMatrix();
+        heads.setMatrixAt(m++, dummy.matrix);
+      }
+    }
+    poles.count = heads.count = m;
+    heads.userData.lamps = true;
+    dynamic.add(poles, heads);
     ring = { w: rw, d: rd };
 
-    const count = 46;
+    const ringCount = 46, count = ringCount + 18;
     cars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.16, 0.22), new THREE.MeshBasicMaterial({ color: '#ffffff' }), count);
-    cars.userData.lanes = Array.from({ length: count }, (_, i) => ({ t: Math.random(), speed: (0.012 + Math.random() * 0.01) * (i % 2 ? 1 : -1), lane: i % 2 ? 0.45 : -0.45 }));
+    cars.userData.lanes = Array.from({ length: count }, (_, i) => ({ t: Math.random(), speed: (0.012 + Math.random() * 0.01) * (i % 2 ? 1 : -1) * (i < ringCount ? 1 : 2.4), lane: i % 2 ? 0.45 : -0.45, ave: i >= ringCount }));
+    cars.userData.avenue = { z: aveZ, w: W };
     cars.userData.colors = cars.userData.lanes.map(l => C(l.speed > 0 ? '#FFF4EC' : ORANGE).multiplyScalar(l.speed > 0 ? 1.15 : 1.3));
     cars.userData.colors.forEach((c, i) => cars.setColorAt(i, c));
     dynamic.add(cars);
@@ -336,8 +367,9 @@ export function createCity({ mount = document.body, interactive = true, sky: sta
     if (!cars) return;
     cars.userData.lanes.forEach((l, i) => {
       if (!reduceMotion) l.t += l.speed * dt * 1.6;
-      const [x, z, r] = ringPoint(l.t, l.lane);
-      dummy.position.set(x, -0.47, z);
+      const { z: az, w: aw } = cars.userData.avenue;
+      const [x, z, r] = l.ave ? [(((l.t % 1) + 1) % 1 - 0.5) * aw, az + l.lane, 0] : ringPoint(l.t, l.lane);
+      dummy.position.set(x, l.ave ? 0.09 : -0.47, z);
       dummy.rotation.set(0, r, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
@@ -559,7 +591,10 @@ export function createCity({ mount = document.body, interactive = true, sky: sta
     orb.position.copy(arc);
     orb.material.color.set(ORANGE).multiplyScalar(lerp(1.0, 1.6));
     halo.material.opacity = lerp(0.3, 0.55);
-    dynamic.children.forEach(o => { if (o.userData.road) o.material.color.copy(d.road).lerp(n.road, k); });
+    dynamic.children.forEach(o => {
+      if (o.userData.road) o.material.color.copy(d.road).lerp(n.road, k);
+      if (o.userData.lamps) o.material.color.set('#FFD2B0').multiplyScalar(0.9 + 1.5 * k);
+    });
     labelMats.forEach(m => m.color.copy(d.label).lerp(n.label, k));
     if (cars) {
       cars.userData.colors.forEach((c, i) => cars.setColorAt(i, tmp.copy(d.car).lerp(c, k)));
