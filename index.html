@@ -142,17 +142,37 @@
   .design h2 .outline { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
   .design-head p { margin: 0; color: #D4D4D8; font-size: clamp(16px, 1.3vw, 19px); }
   .design-head p strong { color: var(--accent); font-weight: 500; }
-  .gallery { height: 100svh; display: flex; align-items: center; margin: 0 calc(-1 * var(--gutter)); overflow: hidden; }
-  .strip { display: flex; gap: clamp(16px, 2.4vw, 36px); padding: 0 var(--gutter); will-change: transform; }
-  .shot { flex: none; position: relative; height: min(66svh, 640px); border-radius: 14px; overflow: hidden; background: #141414; }
-  .shot img { display: block; height: 100%; width: auto; transition: scale 1s cubic-bezier(.2,.8,.2,1); }
+  .corridor { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: clamp(16px, 2.4vw, 32px); padding-bottom: 12vh; }
+  .walls, .wipe, .hud { display: none; }
+  .hall { display: contents; }
+  .sign { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; margin: 6vh 0 0; font: 400 clamp(36px, 5vw, 72px)/1 var(--display); text-transform: uppercase; }
+  .sign-k { font: 12px var(--mono); color: var(--accent); letter-spacing: .2em; }
+  .shot { position: relative; display: block; border-radius: 14px; overflow: hidden; background: #141414; }
+  .shot img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: scale 1s cubic-bezier(.2,.8,.2,1); }
   .shot:hover img { scale: 1.05; }
+  .shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .shot .cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 2px; padding: 40px 18px 16px; background: linear-gradient(transparent, rgba(10,10,10,.85)); font: 11px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
   .shot .cap b { font: 400 clamp(18px, 1.6vw, 24px)/1.1 var(--display); letter-spacing: .01em; color: #fff; }
+  .sw { display: inline-block; transform-origin: 50% 60%; }
+
+  .corridor.is-3d { display: block; width: calc(100% + 2 * var(--gutter)); height: 100svh; margin: 0 calc(-1 * var(--gutter)); padding: 0; overflow: clip; perspective: var(--p, 1000px); background: #070707; }
+  .is-3d .walls, .is-3d .wipe { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .is-3d .wipe { z-index: 3; pointer-events: none; }
+  .is-3d .hall { display: block; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+  .is-3d .hall > * { position: absolute; left: 0; top: 0; margin: 0; will-change: transform, opacity; }
+  .is-3d .shot { border-radius: 4px; box-shadow: 0 40px 90px rgba(0,0,0,.65); }
+  .is-3d .shot img { aspect-ratio: auto; }
+  .is-3d .shot .cap { display: none; }
+  .is-3d .sign { display: block; text-align: center; white-space: nowrap; line-height: .9; pointer-events: none; }
+  .is-3d .sign-k { display: block; margin-bottom: 1.4em; font-size: max(12px, .11em); }
+  .is-3d .rib { pointer-events: none; border: 1px solid rgba(255,255,255,.07); }
+  .is-3d .hud { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(24px, 6vh, 56px); z-index: 2; pointer-events: none; visibility: hidden; }
+  .hud-n { font: 12px var(--mono); color: var(--accent); letter-spacing: .2em; }
+  .hud-t { position: relative; max-width: 100%; font: 400 clamp(34px, 4.6vw, 72px)/.95 var(--display); text-transform: uppercase; color: #fff; }
+  .hud-k { font: 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .16em; }
 
   @media (max-width: 760px) {
     .design-head { grid-template-columns: 1fr; }
-    .shot { height: 58svh; }
     .nav ul { display: none; }
     .progress { display: none; }
     .rowx { grid-template-columns: 40px 1fr; }
@@ -287,16 +307,23 @@
       </div>
       <p>Alongside the code I run <strong>Design Creatives</strong>, a graphic design studio for brand identities, posters, social campaigns and print. Same eye for systems, different canvas.</p>
     </div>
-    <div class="gallery"><div class="strip">
-      <a class="shot" href="design/dc-storefront.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/dc-storefront.webp" width="1350" height="900" alt="Design Creatives: Storefront & signage" loading="lazy" decoding="async" /><span class="cap"><b>Design Creatives</b>Storefront & signage</span></a>
-      <a class="shot" href="design/dc-brand.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/dc-brand.webp" width="1350" height="900" alt="Design Creatives: Brand identity" loading="lazy" decoding="async" /><span class="cap"><b>Design Creatives</b>Brand identity</span></a>
-      <a class="shot" href="design/poster-clients.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-clients.webp" width="720" height="900" alt="We welcome all clients: Poster" loading="lazy" decoding="async" /><span class="cap"><b>We welcome all clients</b>Poster</span></a>
-      <a class="shot" href="design/poster-brand-needs.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-brand-needs.webp" width="720" height="900" alt="Take what your brand needs: Tear-off poster" loading="lazy" decoding="async" /><span class="cap"><b>Take what your brand needs</b>Tear-off poster</span></a>
-      <a class="shot" href="design/dc-merch.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/dc-merch.webp" width="840" height="900" alt="Design Creatives: Merchandise" loading="lazy" decoding="async" /><span class="cap"><b>Design Creatives</b>Merchandise</span></a>
-      <a class="shot" href="design/poster-refresh.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-refresh.webp" width="720" height="900" alt="Your brand needs a refresh: Poster" loading="lazy" decoding="async" /><span class="cap"><b>Your brand needs a refresh</b>Poster</span></a>
-      <a class="shot" href="design/poster-stand-out.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-stand-out.webp" width="720" height="900" alt="We help your brand stand out: Campaign poster" loading="lazy" decoding="async" /><span class="cap"><b>We help your brand stand out</b>Campaign poster</span></a>
-      <a class="shot" href="design/poster-december.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-december.webp" width="720" height="900" alt="Happy December: Seasonal poster" loading="lazy" decoding="async" /><span class="cap"><b>Happy December</b>Seasonal poster</span></a>
-    </div></div>
+    <div class="corridor">
+      <svg class="walls" aria-hidden="true"></svg>
+      <div class="hall">
+        <h3 class="sign" data-room="0"><span class="sign-k">Room 01</span><span class="sign-t">Brand &amp; signage</span></h3>
+        <a class="shot" data-room="0" href="design/dc-storefront.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/dc-storefront.webp" width="1350" height="900" alt="Design Creatives: Storefront & signage" loading="lazy" decoding="async" /><span class="cap"><b>Design Creatives</b>Storefront & signage</span></a>
+        <a class="shot" data-room="0" href="design/dc-brand.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/dc-brand.webp" width="1350" height="900" alt="Design Creatives: Brand identity" loading="lazy" decoding="async" /><span class="cap"><b>Design Creatives</b>Brand identity</span></a>
+        <a class="shot" data-room="0" href="design/dc-merch.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/dc-merch.webp" width="840" height="900" alt="Design Creatives: Merchandise" loading="lazy" decoding="async" /><span class="cap"><b>Design Creatives</b>Merchandise</span></a>
+        <h3 class="sign" data-room="1"><span class="sign-k">Room 02</span><span class="sign-t">Posters</span></h3>
+        <a class="shot" data-room="1" href="design/poster-clients.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-clients.webp" width="720" height="900" alt="We welcome all clients: Poster" loading="lazy" decoding="async" /><span class="cap"><b>We welcome all clients</b>Poster</span></a>
+        <a class="shot" data-room="1" href="design/poster-brand-needs.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-brand-needs.webp" width="720" height="900" alt="Take what your brand needs: Tear-off poster" loading="lazy" decoding="async" /><span class="cap"><b>Take what your brand needs</b>Tear-off poster</span></a>
+        <a class="shot" data-room="1" href="design/poster-refresh.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-refresh.webp" width="720" height="900" alt="Your brand needs a refresh: Poster" loading="lazy" decoding="async" /><span class="cap"><b>Your brand needs a refresh</b>Poster</span></a>
+        <a class="shot" data-room="1" href="design/poster-stand-out.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-stand-out.webp" width="720" height="900" alt="We help your brand stand out: Campaign poster" loading="lazy" decoding="async" /><span class="cap"><b>We help your brand stand out</b>Campaign poster</span></a>
+        <a class="shot" data-room="1" href="design/poster-december.webp" target="_blank" rel="noopener" data-cursor="View"><img src="design/poster-december.webp" width="720" height="900" alt="Happy December: Seasonal poster" loading="lazy" decoding="async" /><span class="cap"><b>Happy December</b>Seasonal poster</span></a>
+      </div>
+      <canvas class="wipe" aria-hidden="true"></canvas>
+      <div class="hud" aria-hidden="true"><span class="hud-n"></span><b class="hud-t"></b><span class="hud-k"></span></div>
+    </div>
   </section>
 
   <section class="numbers" data-step>
@@ -427,10 +454,7 @@ function scrollScenes() {
     gsap.to(o, { v: end, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' }, onUpdate: () => { el.textContent = Math.round(o.v) + suffix; } });
   });
 
-  const strip = document.querySelector('.strip');
-  const distance = () => Math.max(0, strip.scrollWidth - innerWidth);
-  gsap.to(strip, { x: () => -distance(), ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top top', end: () => '+=' + distance(), pin: true, scrub: 1, invalidateOnRefresh: true, refreshPriority: -1 } });
-  gsap.from('.shot', { yPercent: 12, autoAlpha: 0, duration: 1, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.gallery', start: 'top 80%' } });
+  corridor();
 
   const track = document.querySelector('.marquee .track');
   const items = ['React', 'Vue', 'Angular', 'Svelte', 'Lit', 'TypeScript', 'GSAP', 'Lenis', 'Three.js', 'Node.js', 'Bun', 'Redis'];
@@ -446,7 +470,227 @@ function scrollScenes() {
   if (city) cameraScenes();
   dots();
   addEventListener('load', () => ScrollTrigger.refresh());
-  document.querySelectorAll('.shot img').forEach(img => img.complete || img.addEventListener('load', () => ScrollTrigger.refresh(), { once: true }));
+}
+
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+function splitWords(el, text) {
+  el.textContent = '';
+  return text.trim().split(/\s+/).map((word, i) => {
+    if (i) el.append(' ');
+    const span = document.createElement('span');
+    span.className = 'sw';
+    span.textContent = word;
+    el.append(span);
+    return span;
+  });
+}
+const spreads = (el, words) => words.map(w => el.offsetWidth / 2 - (w.offsetLeft + w.offsetWidth / 2));
+
+function pixelWipe(canvas) {
+  const ctx = canvas.getContext('2d');
+  let cells = [], size = 0, last = -1;
+  const resize = () => {
+    const dpr = Math.min(devicePixelRatio, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    size = Math.max(24, Math.round(Math.max(w, h) / 34));
+    const cols = Math.ceil(w / size), rows = Math.ceil(h / size), span = cols + rows;
+    cells = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+      cells.push({ x: x * size, y: y * size, t: ((x + y) / span) * 0.86 + (n - Math.floor(n)) * 0.14 });
+    }
+    last = -1;
+  };
+  const draw = (p, color) => {
+    if (Math.abs(p - last) < 0.002) return;
+    last = p;
+    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    if (p <= 0 || p >= 2) return;
+    ctx.fillStyle = color;
+    for (const c of cells) {
+      const k = p - c.t;
+      if (k <= 0 || k >= 1) continue;
+      const g = Math.min(1, k / 0.1, (1 - k) / 0.1) * size, o = (size - g) / 2;
+      ctx.fillRect(Math.floor(c.x + o), Math.floor(c.y + o), Math.ceil(g), Math.ceil(g));
+    }
+  };
+  return { resize, draw };
+}
+
+function corridor() {
+  const stage = document.querySelector('.corridor');
+  if (!stage || reduceMotion) return;
+  stage.classList.add('is-3d');
+  const hall = stage.querySelector('.hall'), svg = stage.querySelector('.walls');
+  const hud = stage.querySelector('.hud'), hudN = hud.querySelector('.hud-n'), hudT = hud.querySelector('.hud-t'), hudK = hud.querySelector('.hud-k');
+  const wipe = pixelWipe(stage.querySelector('.wipe'));
+  const items = [...hall.children].map(el => ({ el, sign: el.classList.contains('sign'), room: +el.dataset.room }));
+  const posters = items.filter(it => !it.sign);
+  let side = -1;
+  items.forEach(it => {
+    if (it.sign) {
+      const t = it.el.querySelector('.sign-t');
+      it.words = splitWords(t, t.textContent);
+      it.text = t;
+      side = -1;
+      return;
+    }
+    const img = it.el.querySelector('img'), cap = it.el.querySelector('.cap');
+    const title = cap.querySelector('b').textContent, kind = cap.lastChild.textContent;
+    it.ar = img.getAttribute('width') / img.getAttribute('height');
+    it.side = side;
+    side *= -1;
+    [it.title, it.kind] = title === 'Design Creatives' ? [kind, title] : [title, kind];
+    it.el.style.transformOrigin = it.side < 0 ? '0 50%' : '100% 50%';
+  });
+  const ribs = [];
+  const S = { rooms: [] };
+  const cam = { z: 0 }, enter = { v: 0 };
+
+  function layout() {
+    const vw = stage.clientWidth, vh = stage.clientHeight, mobile = vw < 760;
+    const P = Math.max(700, Math.min(vh * 1.3, vw * 0.9));
+    const H = mobile ? vw * 0.6 : Math.min(vw * 0.42, 660);
+    const Hh = mobile ? vh * 0.44 : vh * 0.48;
+    const maxH = mobile ? vh * 0.46 : Math.min(vh * 0.62, 660), maxW = mobile ? vw * 0.82 : H * 0.92;
+    const step = mobile ? P * 1.1 : P * 0.62;
+    Object.assign(S, { P, H, Hh, mobile, step, dF: P * (mobile ? 0.3 : 0.42), wallA: 80, focusA: mobile ? 4 : 24 });
+    stage.style.setProperty('--p', P + 'px');
+
+    let z = 0, room = -1;
+    S.rooms = [];
+    for (const it of items) {
+      if (it.sign) {
+        room = it.room;
+        const switchZ = room ? z - step * 0.4 - S.dF : 0;
+        S.rooms[room] = switchZ;
+        it.depth = switchZ + P * 2.1;
+        z = it.depth + step * 1.25;
+        const fs = Math.min(H * 0.34, 220);
+        it.el.style.fontSize = fs + 'px';
+        if (it.text.offsetWidth > H * 1.8) it.el.style.fontSize = fs * (H * 1.8) / it.text.offsetWidth + 'px';
+        it.w = it.el.offsetWidth;
+        it.h = it.el.offsetHeight;
+        it.spread = spreads(it.el, it.words);
+        it.e = -1;
+        continue;
+      }
+      it.h = Math.min(maxH, maxW / it.ar);
+      it.w = it.h * it.ar;
+      it.el.style.width = it.w + 'px';
+      it.el.style.height = it.h + 'px';
+      it.depth = z;
+      z += step;
+    }
+    S.L = posters.at(-1).depth - S.dF + step * 0.55;
+    S.out = S.L - step * 0.4;
+    S.dist = (S.L / step) * vh * 0.5;
+
+    const ribStep = step * 0.5, need = Math.ceil((S.L + P * 5) / ribStep);
+    while (ribs.length < need) {
+      const el = document.createElement('div');
+      el.className = 'rib';
+      hall.prepend(el);
+      ribs.push({ el });
+    }
+    ribs.forEach((r, i) => {
+      r.depth = P * 0.2 + i * ribStep;
+      r.el.style.width = H * 2 + 'px';
+      r.el.style.height = Hh * 2 + 'px';
+      r.on = i < need;
+      r.vis = null;
+    });
+    items.forEach(it => { it.vis = null; });
+
+    const cx = vw / 2, cy = vh / 2, k = 8, X = H * k, Y = Hh * k;
+    const pt = (x, y) => `${cx + x},${cy + y}`;
+    svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.innerHTML = `<defs><radialGradient id="cdark" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${Math.max(vw, vh) * 0.62}"><stop offset="0" stop-color="#050505"/><stop offset=".35" stop-color="#050505" stop-opacity=".85"/><stop offset="1" stop-color="#050505" stop-opacity="0"/></radialGradient><radialGradient id="cglow" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${Math.min(vw, vh) * 0.18}"><stop offset="0" stop-color="#F45828" stop-opacity=".22"/><stop offset="1" stop-color="#F45828" stop-opacity="0"/></radialGradient></defs>
+      <g stroke="rgba(255,255,255,.07)" stroke-width="1">
+        <polygon points="${pt(0, 0)} ${pt(-X, -Y)} ${pt(-X, Y)}" fill="#121212"/>
+        <polygon points="${pt(0, 0)} ${pt(X, -Y)} ${pt(X, Y)}" fill="#121212"/>
+        <polygon points="${pt(0, 0)} ${pt(-X, -Y)} ${pt(X, -Y)}" fill="#0C0C0C"/>
+        <polygon points="${pt(0, 0)} ${pt(-X, Y)} ${pt(X, Y)}" fill="#171717"/>
+      </g>
+      <polygon points="${pt(0, 0)} ${pt(-X * 0.06, -Y)} ${pt(X * 0.06, -Y)}" fill="rgba(255,255,255,.05)"/>
+      <rect width="${vw}" height="${vh}" fill="url(#cdark)"/>
+      <rect width="${vw}" height="${vh}" fill="url(#cglow)"/>`;
+    wipe.resize();
+  }
+
+  let current = null, capTl = null;
+  function caption(it) {
+    current = it;
+    capTl?.kill();
+    if (!it) { capTl = gsap.to(hud, { autoAlpha: 0, duration: 0.3 }); return; }
+    const n = String(posters.indexOf(it) + 1).padStart(2, '0');
+    hudN.textContent = `${n} / ${String(posters.length).padStart(2, '0')}`;
+    hudK.textContent = it.kind;
+    const words = splitWords(hudT, it.title), sp = spreads(hudT, words);
+    capTl = gsap.timeline()
+      .set(hud, { autoAlpha: 1 })
+      .fromTo(words, { x: i => sp[i], scale: 0.35, autoAlpha: 0 }, { x: 0, scale: 1, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: { each: 0.05, from: 'center' } }, 0)
+      .fromTo([hudN, hudK], { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.06, ease: 'power3.out' }, 0.1);
+  }
+
+  const show = (it, vis) => { if (vis !== it.vis) { it.el.style.visibility = vis ? '' : 'hidden'; it.vis = vis; } return vis; };
+
+  function render() {
+    const cz = cam.z, { P, H, Hh, dF, step, wallA, focusA, mobile, rooms } = S;
+    const room = rooms.findLastIndex(z => cz >= z);
+    let best = null, bestT = 0.55;
+    const sign = items.find(it => it.sign && it.room === room);
+    const gateIn = sign ? smooth(0.6 * P, 0.25 * P, sign.depth - cz) : 1;
+    for (const it of items) {
+      const d = it.depth - cz;
+      if (!show(it, it.room === room && (it.sign || gateIn > 0.01) && d > -0.15 * P && d < 5 * P)) continue;
+      const fade = smooth(5 * P, 3.6 * P, d);
+      if (it.sign) {
+        const e = smooth(2.3 * P, 1.05 * P, d);
+        it.el.style.opacity = fade * smooth(0.25 * P, 0.75 * P, d);
+        it.el.style.transform = `translate3d(${-it.w / 2}px,${-it.h / 2}px,${-d}px)`;
+        if (Math.abs(e - it.e) > 0.001) {
+          it.e = e;
+          it.words.forEach((w, i) => { w.style.transform = `translateX(${it.spread[i] * (1 - e)}px) scale(${0.35 + 0.65 * e})`; w.style.opacity = e; });
+        }
+        continue;
+      }
+      const t = smooth(dF + step * 1.1, dF + step * 0.1, d) * smooth(dF - step * 0.6, dF - step * 0.05, d);
+      const a = wallA + (focusA - wallA) * t;
+      const pull = mobile ? (H - (it.w * Math.cos(focusA * Math.PI / 180)) / 2) * t : 0;
+      const x = it.side < 0 ? -H + pull : H - it.w - pull;
+      it.el.style.opacity = fade * gateIn * smooth(-0.15 * P, 0.05 * P, d);
+      it.el.style.transform = `translate3d(${x}px,${-it.h / 2}px,${-d}px) rotateY(${-it.side * a}deg)`;
+      if (t > bestT) { bestT = t; best = it; }
+    }
+    for (const r of ribs) {
+      const d = r.depth - cz;
+      if (!show(r, r.on && d > 0.02 * P && d < 5 * P)) continue;
+      r.el.style.opacity = smooth(5 * P, 2.5 * P, d) * smooth(0.02 * P, 0.3 * P, d);
+      r.el.style.transform = `translate3d(${-H}px,${-Hh}px,${-d}px)`;
+    }
+    if (best !== current) caption(best);
+    let p = 1 + enter.v, color = '#0A0A0A';
+    const gate = rooms.slice(1).find(z => Math.abs(cz - z) < step * 0.45);
+    if (gate !== undefined) { p = 1 + (cz - gate) / (step * 0.45); color = '#F45828'; }
+    else if (cz > S.out) p = Math.min(1, (cz - S.out) / (S.L - S.out));
+    wipe.draw(Math.max(p, 0), color);
+  }
+
+  layout();
+  const tween = gsap.fromTo(cam, { z: 0 }, { z: () => S.L, ease: 'none', onUpdate: render, scrollTrigger: { trigger: stage, start: 'top top', end: () => '+=' + S.dist, pin: true, scrub: 1, invalidateOnRefresh: true, refreshPriority: -1 } });
+  ScrollTrigger.create({ trigger: stage, start: 'top 85%', end: 'top 10%', scrub: 0.6, onUpdate: self => { enter.v = self.progress; render(); } });
+  ScrollTrigger.addEventListener('refreshInit', layout);
+  ScrollTrigger.addEventListener('refresh', render);
+  posters.forEach(it => it.el.addEventListener('focus', () => {
+    const st = tween.scrollTrigger, z = Math.min(S.L, Math.max(0, it.depth - S.dF));
+    lenis.scrollTo(st.start + (z / S.L) * (st.end - st.start), { duration: 1.2 });
+  }));
+  render();
 }
 
 function cameraScenes() {
