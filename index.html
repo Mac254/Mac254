@@ -426,19 +426,20 @@ function reveal() {
     .from('.hero h1 .line > span', { yPercent: 110, duration: 1.3, stagger: 0.12, ease: 'expo.out' }, '-=0.6')
     .from('.hero .eyebrow, .hero p, .scroll-cue, .nav', { y: 20, autoAlpha: 0, duration: 1, stagger: 0.08, ease: 'expo.out' }, '-=1');
   if (city) {
+    const live = city.state.targets?.length > 0;
     city.camera.position.set(0, 160, 0.01);
     city.target.set(0, 0, 0);
-    tl.add(() => city.rise(), 0.6);
+    if (live) tl.add(() => city.rise(), 0.6);
     tl.to(city.camera.position, { x: -42, y: 30, z: 54, duration: 3.2, ease: 'power3.inOut' }, 0.4);
     tl.to(city.target, { x: 6, y: 4, z: 0, duration: 3.2, ease: 'power3.inOut' }, 0.4);
-    tl.add(() => scrollScenes(), 3.6);
+    tl.add(() => scrollScenes(live), 3.6);
   } else {
     scrollScenes();
   }
   gsap.to('.scroll-cue i', { scaleY: 0.3, transformOrigin: 'top', duration: 1, repeat: -1, yoyo: true, ease: 'sine.inOut' });
 }
 
-function scrollScenes() {
+function scrollScenes(live = false) {
   const words = document.getElementById('statement');
   const html = words.innerHTML;
   words.innerHTML = html.replace(/(<em>.*?<\/em>|[^\s<]+)/g, m => `<span class="w">${m}</span>`);
@@ -467,7 +468,7 @@ function scrollScenes() {
     gsap.to(loop, { timeScale: v >= 0 ? 1 : -1, duration: 1.2, delay: 0.3 });
   } });
 
-  if (city) cameraScenes();
+  live ? cameraScenes() : storyPanels();
   dots();
   addEventListener('load', () => ScrollTrigger.refresh());
 }
@@ -759,6 +760,15 @@ function cameraScenes() {
     .to('.shade', { opacity: 0.15, ease: 'none' }, 0)
     .to(cam, { x: -6, y: 9, z: 44, ease: 'power1.out' }, 0)
     .to(look, { x: best.x * 0.4, y: 9, z: 0, ease: 'power1.out' }, 0);
+}
+
+function storyPanels() {
+  const panels = gsap.utils.toArray('.story .panel');
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '.story', start: 'top top', end: () => '+=' + panels.length * 100 + '%', pin: true, scrub: 1 } });
+  panels.forEach((p, i) => {
+    tl.fromTo(p, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.3 }, i);
+    if (i < panels.length - 1) tl.to(p, { autoAlpha: 0, y: -30, duration: 0.3 }, i + 0.8);
+  });
 }
 
 function dots() {

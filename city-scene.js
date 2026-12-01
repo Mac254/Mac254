@@ -275,6 +275,7 @@ export function createCity({ mount = document.body, interactive = true, sky: sta
 
   function rise() {
     return new Promise(resolve => {
+      if (!anim.length || !beacon) return resolve();
       const b = state.targets[state.bestIndex];
       gsap.to(anim, {
         p: 1,
