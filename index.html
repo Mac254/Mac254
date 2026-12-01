@@ -361,7 +361,7 @@ const dateFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeri
 
 let lenis = null;
 if (!reduceMotion) {
-  lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+  lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -558,7 +558,7 @@ function corridor() {
     const Hh = mobile ? vh * 0.44 : vh * 0.48;
     const maxH = mobile ? vh * 0.46 : Math.min(vh * 0.62, 660), maxW = mobile ? vw * 0.82 : H * 0.92;
     const step = mobile ? P * 1.1 : P * 0.62;
-    Object.assign(S, { P, H, Hh, mobile, step, dF: P * (mobile ? 0.3 : 0.42), wallA: 80, focusA: mobile ? 4 : 24 });
+    Object.assign(S, { vw, vh, P, H, Hh, mobile, step, dF: P * (mobile ? 0.3 : 0.42), wallA: 80, focusA: mobile ? 4 : 24 });
     stage.style.setProperty('--p', P + 'px');
 
     let z = 0, room = -1;
@@ -566,7 +566,7 @@ function corridor() {
     for (const it of items) {
       if (it.sign) {
         room = it.room;
-        const switchZ = room ? z - step * 0.4 - S.dF : 0;
+        const switchZ = room ? z - step * 0.2 - S.dF : 0;
         S.rooms[room] = switchZ;
         it.depth = switchZ + P * 2.1;
         z = it.depth + step * 1.25;
@@ -586,9 +586,9 @@ function corridor() {
       it.depth = z;
       z += step;
     }
-    S.L = posters.at(-1).depth - S.dF + step * 0.55;
-    S.out = S.L - step * 0.4;
-    S.dist = (S.L / step) * vh * 0.5;
+    S.L = posters.at(-1).depth - S.dF + step * 0.85;
+    S.out = S.L - step * 0.7;
+    S.dist = (S.L / step) * vh * 0.85;
 
     const ribStep = step * 0.5, need = Math.ceil((S.L + P * 5) / ribStep);
     while (ribs.length < need) {
@@ -623,25 +623,39 @@ function corridor() {
     wipe.resize();
   }
 
-  let current = null, capTl = null;
+  let current = null, capTl = null, shown = null;
   function caption(it) {
     current = it;
     capTl?.kill();
-    if (!it) { capTl = gsap.to(hud, { autoAlpha: 0, duration: 0.3 }); return; }
-    const n = String(posters.indexOf(it) + 1).padStart(2, '0');
-    hudN.textContent = `${n} / ${String(posters.length).padStart(2, '0')}`;
-    hudK.textContent = it.kind;
-    const words = splitWords(hudT, it.title), sp = spreads(hudT, words);
-    capTl = gsap.timeline()
-      .set(hud, { autoAlpha: 1 })
-      .fromTo(words, { x: i => sp[i], scale: 0.35, autoAlpha: 0 }, { x: 0, scale: 1, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: { each: 0.05, from: 'center' } }, 0)
-      .fromTo([hudN, hudK], { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.06, ease: 'power3.out' }, 0.1);
+    capTl = gsap.timeline();
+    if (shown) {
+      const { words, sp } = shown;
+      capTl.to(words, { x: i => sp[i], scale: 0.6, autoAlpha: 0, duration: 0.55, ease: 'power2.in', stagger: { each: 0.04, from: 'edges' } }, 0)
+        .to([hudN, hudK], { autoAlpha: 0, y: -6, duration: 0.4, ease: 'power2.in' }, 0);
+      shown = null;
+    }
+    if (!it) { capTl.to(hud, { autoAlpha: 0, duration: 0.4 }); return; }
+    capTl.add(() => {
+      const n = String(posters.indexOf(it) + 1).padStart(2, '0');
+      hudN.textContent = `${n} / ${String(posters.length).padStart(2, '0')}`;
+      hudK.textContent = it.kind;
+      const words = splitWords(hudT, it.title), sp = spreads(hudT, words);
+      shown = { words, sp };
+      gsap.set(hud, { autoAlpha: 1 });
+      gsap.timeline()
+        .fromTo(words, { x: i => sp[i], scale: 0.35, autoAlpha: 0 }, { x: 0, scale: 1, autoAlpha: 1, duration: 1.6, ease: 'power4.out', stagger: { each: 0.1, from: 'center' } }, 0)
+        .fromTo([hudN, hudK], { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.12, ease: 'power3.out' }, 0.25);
+    });
   }
 
   const show = (it, vis) => { if (vis !== it.vis) { it.el.style.visibility = vis ? '' : 'hidden'; it.vis = vis; } return vis; };
 
   function render() {
     const cz = cam.z, { P, H, Hh, dF, step, wallA, focusA, mobile, rooms } = S;
+    const stride = (cz / step) * Math.PI;
+    const sx = Math.sin(stride) * 0.006, sy = Math.abs(Math.cos(stride)) * 0.008 - 0.004;
+    stage.style.perspectiveOrigin = `${50 + sx * 100}% ${50 + sy * 100}%`;
+    svg.style.transform = `translate(${sx * S.vw}px, ${sy * S.vh}px) scale(1.03)`;
     const room = rooms.findLastIndex(z => cz >= z);
     let best = null, bestT = 0.55;
     const sign = items.find(it => it.sign && it.room === room);
@@ -660,7 +674,7 @@ function corridor() {
         }
         continue;
       }
-      const t = smooth(dF + step * 1.1, dF + step * 0.1, d) * smooth(dF - step * 0.6, dF - step * 0.05, d);
+      const t = smooth(dF + step * 1.4, dF + step * 0.15, d) * smooth(dF - step * 0.75, dF - step * 0.1, d);
       const a = wallA + (focusA - wallA) * t;
       const pull = mobile ? (H - (it.w * Math.cos(focusA * Math.PI / 180)) / 2) * t : 0;
       const x = it.side < 0 ? -H + pull : H - it.w - pull;
@@ -676,15 +690,15 @@ function corridor() {
     }
     if (best !== current) caption(best);
     let p = 1 + enter.v, color = '#0A0A0A';
-    const gate = rooms.slice(1).find(z => Math.abs(cz - z) < step * 0.45);
-    if (gate !== undefined) { p = 1 + (cz - gate) / (step * 0.45); color = '#F45828'; }
+    const gate = rooms.slice(1).find(z => Math.abs(cz - z) < step * 0.7);
+    if (gate !== undefined) { p = 1 + (cz - gate) / (step * 0.7); color = '#F45828'; }
     else if (cz > S.out) p = Math.min(1, (cz - S.out) / (S.L - S.out));
     wipe.draw(Math.max(p, 0), color);
   }
 
   layout();
-  const tween = gsap.fromTo(cam, { z: 0 }, { z: () => S.L, ease: 'none', onUpdate: render, scrollTrigger: { trigger: stage, start: 'top top', end: () => '+=' + S.dist, pin: true, scrub: 1, invalidateOnRefresh: true, refreshPriority: -1 } });
-  ScrollTrigger.create({ trigger: stage, start: 'top 85%', end: 'top 10%', scrub: 0.6, onUpdate: self => { enter.v = self.progress; render(); } });
+  const tween = gsap.fromTo(cam, { z: 0 }, { z: () => S.L, ease: 'none', onUpdate: render, scrollTrigger: { trigger: stage, start: 'top top', end: () => '+=' + S.dist, pin: true, scrub: 2.2, invalidateOnRefresh: true, refreshPriority: -1 } });
+  ScrollTrigger.create({ trigger: stage, start: 'top 85%', end: 'top 5%', scrub: 1.6, onUpdate: self => { enter.v = self.progress; render(); } });
   ScrollTrigger.addEventListener('refreshInit', layout);
   ScrollTrigger.addEventListener('refresh', render);
   posters.forEach(it => it.el.addEventListener('focus', () => {
